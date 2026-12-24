@@ -232,11 +232,9 @@ private:
     /// wxEVT_COMMAND_CHOICE_SELECTED event handler for ID_CHOICE_BEHAVIOUR
     void OnChoiceBehaviourSelected( wxCommandEvent& event );
 
-#if defined(__WXGTK__)
     /// wxEVT_COMMAND_CHOICE_SELECTED event handler for ID_CHOICE5
     void OnChoiceClickWindowModeSelected( wxCommandEvent& event );
 
-#endif
 #if defined(__WXGTK__)
     /// wxEVT_COMMAND_CHECKBOX_CLICKED event handler for ID_CHECKBOX_AUTOHIDE
     void OnCheckboxAutohideClick( wxCommandEvent& event );
@@ -395,12 +393,8 @@ private:
     wxChoice* m_choClickWindowDesign;
     wxStaticText* m_stBehaviour;
     wxChoice* m_choClickWindowBehaviour;
-#if defined(__WXGTK__)
     wxStaticText* m_stDocking;
-#endif
-#if defined(__WXGTK__)
     wxChoice* m_choDockingMode;
-#endif
 #if defined(__WXGTK__)
     wxCheckBox* m_chkAutohide;
 #endif

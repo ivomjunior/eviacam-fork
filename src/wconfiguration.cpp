@@ -92,9 +92,7 @@ BEGIN_EVENT_TABLE( WConfiguration, wxDialog )
     EVT_CHECKBOX( ID_CHECKBOX_SHOW_CLICKWIN, WConfiguration::OnCheckboxShowClickwinClick )
     EVT_CHOICE( ID_CHOICE_DESIGN, WConfiguration::OnChoiceDesignSelected )
     EVT_CHOICE( ID_CHOICE_BEHAVIOUR, WConfiguration::OnChoiceBehaviourSelected )
-#if defined(__WXGTK__)
     EVT_CHOICE( ID_CHOICE5, WConfiguration::OnChoiceClickWindowModeSelected )
-#endif
 
 #if defined(__WXGTK__)
     EVT_CHECKBOX( ID_CHECKBOX_AUTOHIDE, WConfiguration::OnCheckboxAutohideClick )
@@ -240,12 +238,8 @@ void WConfiguration::Init()
     m_choClickWindowDesign = NULL;
     m_stBehaviour = NULL;
     m_choClickWindowBehaviour = NULL;
-#if defined(__WXGTK__)
     m_stDocking = NULL;
-#endif
-#if defined(__WXGTK__)
     m_choDockingMode = NULL;
-#endif
 #if defined(__WXGTK__)
     m_chkAutohide = NULL;
 #endif
@@ -564,12 +558,9 @@ void WConfiguration::CreateControls()
         m_choClickWindowBehaviour->SetToolTip(_("Fast mode enables click type\nselection by hovering the mouse\npointer over the click window\nbuttons."));
     itemFlexGridSizer61->Add(m_choClickWindowBehaviour, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT|wxTOP, 5);
 
-#if defined(__WXGTK__)
     m_stDocking = new wxStaticText( itemStaticBoxSizer59->GetStaticBox(), wxID_STATIC, _("Location:"), wxDefaultPosition, wxDefaultSize, 0 );
     itemFlexGridSizer61->Add(m_stDocking, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
-#endif
 
-#if defined(__WXGTK__)
     wxArrayString m_choDockingModeStrings;
     m_choDockingModeStrings.Add(_("Floating horizontal"));
     m_choDockingModeStrings.Add(_("Floating vertical"));
@@ -579,7 +570,6 @@ void WConfiguration::CreateControls()
     m_choDockingModeStrings.Add(_("Right docked"));
     m_choDockingMode = new wxChoice( itemStaticBoxSizer59->GetStaticBox(), ID_CHOICE5, wxDefaultPosition, wxDefaultSize, m_choDockingModeStrings, 0 );
     itemFlexGridSizer61->Add(m_choDockingMode, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxALL, 5);
-#endif
 
 #if defined(__WXGTK__)
     m_chkAutohide = new wxCheckBox( itemStaticBoxSizer59->GetStaticBox(), ID_CHECKBOX_AUTOHIDE, _("Auto-hide"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1008,9 +998,9 @@ void WConfiguration::InitializeData ()
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetFastMode() ? 1 : 0);
 	m_choClickWindowDesign->Select (
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetDesign());
-#if defined(__WXGTK__)
 	m_choDockingMode->Select (
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetLocation());
+#if defined(__WXGTK__)
 	m_chkAutohide->SetValue (
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetAutohide() ? 1 : 0);	
 	m_choLeft->Select (
@@ -1153,9 +1143,9 @@ void WConfiguration::EnableGUIClickWindowOptions(bool enable)
 	m_choClickWindowBehaviour->Enable(enable);
     m_stDesign->Enable(enable);
 	m_stBehaviour->Enable(enable);
-#if defined(__WXGTK__)
     m_stDocking->Enable(enable);
     m_choDockingMode->Enable(enable);
+#if defined(__WXGTK__)
 	m_chkAutohide->Enable(enable);
 #endif
 	
@@ -1164,9 +1154,9 @@ void WConfiguration::EnableGUIClickWindowOptions(bool enable)
 		m_choClickWindowDesign->Enable(m_chkShowClickWin->IsChecked());
 		m_stBehaviour->Enable(m_chkShowClickWin->IsChecked());
 		m_choClickWindowBehaviour->Enable(m_chkShowClickWin->IsChecked());
-#if defined(__WXGTK__)
 		m_stDocking->Enable(m_chkShowClickWin->IsChecked());
 		m_choDockingMode->Enable(m_chkShowClickWin->IsChecked());
+#if defined(__WXGTK__)
 		m_chkAutohide->Enable(m_chkShowClickWin->IsChecked());
 #endif        
 	}
@@ -1396,9 +1386,9 @@ void WConfiguration::OnCheckboxShowClickwinClick( wxCommandEvent& event )
 	m_choClickWindowDesign->Enable(m_chkShowClickWin->IsChecked());
 	m_stBehaviour->Enable(m_chkShowClickWin->IsChecked());
 	m_choClickWindowBehaviour->Enable(m_chkShowClickWin->IsChecked());
-#if defined(__WXGTK__)
 	m_stDocking->Enable(m_chkShowClickWin->IsChecked());
 	m_choDockingMode->Enable(m_chkShowClickWin->IsChecked());
+#if defined(__WXGTK__)
 	m_chkAutohide->Enable(m_chkShowClickWin->IsChecked());	
 	if (	m_choDockingMode->GetCurrentSelection()== CClickWindowController::FLOATING_VERTICAL ||
 		m_choDockingMode->GetCurrentSelection()== CClickWindowController::FLOATING_HORIZONTAL)
@@ -1995,7 +1985,6 @@ void WConfiguration::OnCheckboxWrapPointer( wxCommandEvent& event )
     event.Skip();
 }
 
-#if defined(__WXGTK__)
 /*!
  * wxEVT_COMMAND_CHOICE_SELECTED event handler for ID_CHOICE5
  */
@@ -2005,16 +1994,18 @@ void WConfiguration::OnChoiceClickWindowModeSelected( wxCommandEvent& event )
 	wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().
 		SetLocation( (CClickWindowController::ELocation) event.GetSelection() );
 	
+#if defined(__WXGTK__)
 	if (	m_choDockingMode->GetCurrentSelection()== CClickWindowController::FLOATING_VERTICAL ||
 		m_choDockingMode->GetCurrentSelection()== CClickWindowController::FLOATING_HORIZONTAL)
 		
 		m_chkAutohide->Enable(false);
 	else
 		m_chkAutohide->Enable(true);
+#endif
 	
+	Changed();
 	event.Skip(false);
 }
-#endif
 
 
 #if defined(__WXGTK__)

@@ -54,9 +54,21 @@ private:
 
 // Constructor
 CClickWindowController::CClickWindowController(CViacamController & pViacamController)
+: m_pWindow(NULL)
+, m_pWindowText(NULL)
+, m_pWindowBitmap(NULL)
+, m_pWindowBitmapVertical(NULL)
+, m_pWindowTextVertical(NULL)
+, m_pViacamController(&pViacamController)
+, m_enabled(true)
+, m_currentButton(LEFT)
+, m_lockedButton(LEFT)
+, m_halfDragClick(false)
+, m_fastMode(false)
+, m_design(NORMAL)
+, m_location(FLOATING_HORIZONTAL)
+, m_autohide(false)
 {
-	m_pViacamController= &pViacamController;
-
 	// Create text window
 	m_pWindowText= new CClickWindowText (NULL, CLICK_WINDOW_TEXT);
 	m_pWindowText->SetController (*this);	
@@ -156,24 +168,8 @@ void CClickWindowController::Reset()
 inline
 bool CClickWindowController::IsCursorOverWindow(long x, long y)
 {
-	wxRect pos= m_pWindow->GetRect();
-	wxRect parentPos= m_pWindow->GetNoClickButton()->GetScreenRect();
-	pos.Offset(0, parentPos.GetY() - pos.GetY());
-	
-	
-	int top= pos.GetTop();
-	int bottom= pos.GetBottom();
-	int left= pos.GetLeft();
-	int right= pos.GetRight();
-	if (top < 0) top= 0;
-	if (bottom < 0) bottom= 0;
-	if (left < 0) left= 0;
-	if (right < 0) right= 0;
-	
-	if (y<= bottom && y>= top && x>= left && x<= right)
-		return true;
-	else
-		return false;
+	wxRect pos(m_pWindow->ClientToScreen(wxPoint(0, 0)), m_pWindow->GetClientSize());
+	return pos.Contains(static_cast<int>(x), static_cast<int>(y));
 }
 
 mousecmd::mousecmd CClickWindowController::GetAction(long x, long y)
@@ -288,7 +284,7 @@ void CClickWindowController::SetLocation(CClickWindowController::ELocation locat
 
 	// Sanity check
 	if (location< FLOATING_HORIZONTAL || location> RIGHT_DOCKED) {
-		SetLocation(TOP_DOCKED);
+		SetLocation(LEFT_DOCKED);
 		return;
 	}
 	
@@ -442,7 +438,7 @@ void CClickWindowController::InitDefaults()
 	SetFastMode (false);
 	SetDesign (CClickWindowController::NORMAL);	
 	//SetDockingMode(CClickWindowController::TOP_DOCKING);
-	SetLocation (CClickWindowController::TOP_DOCKED);
+	SetLocation (CClickWindowController::LEFT_DOCKED);
 	SetAutohide(false);
 	//m_status= CClickWindowController::HIDDEN;
 }
