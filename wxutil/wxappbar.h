@@ -87,10 +87,16 @@ public:
 	void SetEntryInPager (bool v);
 	
 	void SetAcceptFocus (bool accept);
+
+	void RefreshDockedLayout ();
 	
 	virtual bool Show(bool show = true);
 
 	virtual bool ProcessEvent(wxEvent& event);
+
+#if defined(__WXMSW__)
+	virtual WXLRESULT MSWWindowProc(WXUINT message, WXWPARAM wParam, WXLPARAM lParam);
+#endif
 
 protected:
 	// Set the stickness of the window, i.e. whether it should
@@ -112,6 +118,7 @@ private:
 	bool m_dialogHadBorderDecorations;
 	bool m_autohide;
 	bool m_isAutohideWindowShown;
+	bool m_acceptFocus;
 	CMouseControl* m_pMouseControl;
 	wxTimer m_timer;
 	bool m_firstTime;

@@ -50,6 +50,9 @@ CClickWindowText::CClickWindowText( wxWindow* parent,  const wxString& name)
     m_scrollUpButton = NULL;
     m_scrollDownButton = NULL;
     m_btnShowFrame = NULL;
+    m_btnToggleMacros = NULL;
+    m_macroSizer = NULL;
+    m_isVertical = (name == CLICK_WINDOW_TEXT_VERTICAL);
 
 	Create(parent, name);
 }
@@ -81,6 +84,19 @@ void CClickWindowText::CreateControls(const wxString& name)
     m_scrollUpButton = XRCCTRL(*this, "ID_BTN_SCROLL_UP", wxToggleButton);
     m_scrollDownButton = XRCCTRL(*this, "ID_BTN_SCROLL_DOWN", wxToggleButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BUTTON_SHOW_FRAME", wxButton);
+
+	wxSizer* mainSizer = GetSizer();
+	if (mainSizer) {
+		int flag = m_isVertical ? (wxGROW | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
+		m_btnToggleMacros = new wxButton(this, ID_MACRO_TOGGLE_BTN, _T("+"));
+		m_btnToggleMacros->SetToolTip(_("Expand macros"));
+		mainSizer->Add(m_btnToggleMacros, 0, flag, 3);
+
+		m_macroSizer = new wxBoxSizer(m_isVertical ? wxVERTICAL : wxHORIZONTAL);
+		mainSizer->Add(m_macroSizer, 0, m_isVertical ? wxGROW : wxALIGN_CENTER_VERTICAL, 0);
+
+		ConnectToggleMacrosEvents(m_btnToggleMacros);
+	}
 
 	ConnectEvents();
 }
@@ -247,4 +263,55 @@ void CClickWindowText::OnMainWindowShow ( wxShowEvent& event )
 	else
 		m_btnShowFrame->SetLabel(_("Show main window"));		
 	event.Skip (false);
+}
+
+void CClickWindowText::RebuildMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled)
+{
+	if (!m_macroSizer) return;
+
+	m_macroSizer->Clear(false);
+	for (size_t i = 0; i < m_macroButtons.size(); ++i) {
+		m_macroButtons[i]->Destroy();
+	}
+	m_macroButtons.clear();
+
+	int flag = m_isVertical ? (wxGROW | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
+	for (size_t i = 0; i < macros.size(); ++i) {
+		wxToggleButton* btn = new wxToggleButton(this, ID_MACRO_BTN_BASE + (int)i, macros[i].key.GetShortLabel());
+		m_macroSizer->Add(btn, 0, flag, 3);
+		ConnectMacroButtonEvents(btn);
+		m_macroButtons.push_back(btn);
+	}
+
+	UpdateMacros(macros, expanded, enabled);
+	Layout();
+	Fit();
+}
+
+void CClickWindowText::UpdateMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled)
+{
+	if (m_btnToggleMacros) {
+		m_btnToggleMacros->SetLabel(expanded ? _T("-") : _T("+"));
+		m_btnToggleMacros->SetToolTip(expanded ? _("Collapse macros") : _("Expand macros"));
+	}
+
+	size_t count = m_macroButtons.size();
+	if (macros.size() < count) count = macros.size();
+	for (size_t i = 0; i < count; ++i) {
+		wxToggleButton* btn = m_macroButtons[i];
+		btn->SetLabel(macros[i].key.GetShortLabel());
+		btn->SetValue(macros[i].active && enabled);
+		if (macros[i].active && enabled) {
+			btn->SetBackgroundColour(wxColour(0x24, 0xA8, 0x4B));
+			btn->SetForegroundColour(*wxWHITE);
+		}
+		else {
+			btn->SetBackgroundColour(wxNullColour);
+			btn->SetForegroundColour(wxNullColour);
+		}
+		btn->Enable(enabled);
+		btn->Show(expanded);
+		btn->Refresh();
+	}
+	Layout();
 }

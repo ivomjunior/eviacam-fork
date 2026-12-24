@@ -67,8 +67,27 @@ public:
 	// Get its readable name
 	wxString GetName() const;
 
-	// Send a keystoke to the system
+	enum EKeySymbol {
+		SYM_TEXT = 0,
+		SYM_SHIFT,
+		SYM_TAB,
+		SYM_SPACE,
+		SYM_ENTER,
+		SYM_BACKSPACE,
+		SYM_UP,
+		SYM_DOWN,
+		SYM_LEFT,
+		SYM_RIGHT
+	};
+
+	EKeySymbol GetSymbolType() const;
+	wxString GetShortLabel() const;
+
+	// Send key events to the system
+	void SendKeyDown();
+	void SendKeyUp();
 	void SendKey();
+	static void SendAltTab();
 
 	// Reads a keycode from keyboard and returns a KeyboardCode object
 	static KeyboardCode ReadKeyCode();

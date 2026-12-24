@@ -27,8 +27,10 @@
 #include "wx/xrc/xmlres.h"
 #include "wx/tglbtn.h"
 #include <wx/button.h>
+#include <vector>
 
 class wxToggleButton;
+class wxBoxSizer;
 
 #define CLICK_WINDOW_TEXT wxT("ID_CCLICKWINDOW_TEXT")
 #define CLICK_WINDOW_TEXT_VERTICAL wxT("ID_CLICKWINDOW_TEXT_VERTICAL")
@@ -48,6 +50,9 @@ private:
 
 	virtual void UpdateButtons (bool noClickStatus, CClickWindowController::EButton selected,
 			CClickWindowController::EButton locked);
+
+	virtual void RebuildMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled);
+	virtual void UpdateMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled);
 protected:
 
 	virtual void OnMainWindowShow ( wxShowEvent& event );
@@ -77,6 +82,10 @@ protected:
     wxToggleButton* m_scrollUpButton;
     wxToggleButton* m_scrollDownButton;
     wxButton* m_btnShowFrame;
+    wxButton* m_btnToggleMacros;
+    wxBoxSizer* m_macroSizer;
+    std::vector<wxToggleButton*> m_macroButtons;
+    bool m_isVertical;
 };
 
 #endif

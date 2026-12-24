@@ -1245,3 +1245,55 @@ msgid ""
 msgstr ""
 "Número de passos de rolagem por clique\n"
 "ao usar Rolar para cima / Rolar para baixo."
+
+#: ../src/wconfiguration.cpp:695
+msgid "Macros"
+msgstr "Macros"
+
+#: ../src/wconfiguration.cpp:680
+msgid "Keyboard macros"
+msgstr "Macros de teclado"
+
+#: ../src/wconfiguration.cpp:690
+msgid "Add macro"
+msgstr "Adicionar macro"
+
+#: ../src/wconfiguration.cpp:2080
+msgid "Key"
+msgstr "Tecla"
+
+#: ../src/wconfiguration.cpp:2082
+msgid "Function"
+msgstr "Função"
+
+#: ../src/wconfiguration.cpp:2083
+msgid "Interval (ms)"
+msgstr "Intervalo (ms)"
+
+#: ../src/wconfiguration.cpp:2112
+msgid "Press a key to capture"
+msgstr "Pressione uma tecla para capturar"
+
+#: ../src/wconfiguration.cpp:2117
+msgid "Press and release"
+msgstr "Apertar e soltar"
+
+#: ../src/wconfiguration.cpp:2118
+msgid "Hold (ON/OFF)"
+msgstr "Segurar (ON/OFF)"
+
+#: ../src/wconfiguration.cpp:2119
+msgid "Repeat (ON/OFF)"
+msgstr "Repetir (ON/OFF)"
+
+#: ../src/wconfiguration.cpp:2135
+msgid "Remove"
+msgstr "Remover"
+
+#: ../src/clickwindowbitmap.cpp:136
+msgid "Expand macros"
+msgstr "Expandir macros"
+
+#: ../src/clickwindowbitmap.cpp:270
+msgid "Collapse macros"
+msgstr "Recolher macros"

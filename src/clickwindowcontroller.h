@@ -25,6 +25,7 @@
 #include <wx/event.h>
 #include "configbase.h"
 #include "mousecommand.h"
+#include "macromanager.h"
 
 class CViacamController;
 class CClickWindow;
@@ -86,6 +87,13 @@ public:
 	void NotifyButtonEnter (EButton button);
 	// Notifies that show/hide button has been clicked.
 	void NotifyShowMainWindowClick ();
+	// Notifies that expand/collapse macros button has been clicked.
+	void NotifyToggleMacrosExpanded ();
+	// Notifies that a macro button has been clicked.
+	void NotifyMacroButtonClick (size_t index);
+
+	CMacroManager& GetMacroManager() { return m_macroManager; }
+	void RefreshMacros();
 	
 private:
 	bool IsCursorOverNoClickButton(long x, long y);
@@ -110,6 +118,7 @@ private:
 	EDesign m_design;
 	ELocation m_location;
 	bool m_autohide;
+	CMacroManager m_macroManager;
 };
 
 inline const CClickWindowController::EDesign CClickWindowController::GetDesign()

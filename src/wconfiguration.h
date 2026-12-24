@@ -55,6 +55,7 @@ class wxSpinCtrl;
 class wxFlexGridSizer;
 ////@end forward declarations
 class wxPanel;
+class wxScrolledWindow;
 
 /*!
  * Control identifiers
@@ -96,6 +97,9 @@ class wxPanel;
 #define ID_CHOICE5 10068
 #define ID_STATIC_SCROLL_AMOUNT 10132
 #define ID_SPINCTRL_SCROLL_AMOUNT 10133
+#define ID_PANEL_MACROS 10134
+#define ID_SCROLLED_MACROS 10135
+#define ID_BUTTON_ADD_MACRO 10136
 #define ID_CHECKBOX_AUTOHIDE 10113
 #define ID_STATICBOX_GESTURE_CLICK 10008
 #define ID_CHECKBOX 10034
@@ -343,6 +347,14 @@ private:
 	void OnHotkeyCheckboxClick( wxCommandEvent& event );
 	void OnHotkeyButtonClick( wxCommandEvent& event );
 
+	void OnAddMacroClick( wxCommandEvent& event );
+	void OnMacroKeyChoiceSelected( wxCommandEvent& event );
+	void OnMacroCaptureClick( wxCommandEvent& event );
+	void OnMacroModeChoiceSelected( wxCommandEvent& event );
+	void OnMacroIntervalUpdated( wxSpinEvent& event );
+	void OnMacroAltTabClick( wxCommandEvent& event );
+	void OnMacroRemoveClick( wxCommandEvent& event );
+
 ////@begin WConfiguration member function declarations
 
     /// Retrieves bitmap resources
@@ -353,6 +365,7 @@ private:
 ////@end WConfiguration member function declarations
 
 	void CreateHotkey (const eviacam::HotKey& kc, wxWindow* parent, wxSizer* sizer);
+	void RebuildMacrosUI ();
 
     /// Should we show tooltips?
     static bool ShowToolTips();
@@ -437,6 +450,10 @@ private:
 #endif
     wxStaticBox* m_panelKeys;
     wxFlexGridSizer* m_hotkeysSizer;
+    wxPanel* m_panelMacros;
+    wxScrolledWindow* m_macrosScroll;
+    wxFlexGridSizer* m_macrosSizer;
+    wxButton* m_btnAddMacro;
 #if defined(__WXGTK__)
     wxCheckBox* m_chkStartup;
 #endif

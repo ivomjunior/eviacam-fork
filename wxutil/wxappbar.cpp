@@ -239,6 +239,7 @@ void WXAppBar::Init()
 	m_firstTime= true;
 	m_autohide=  false;
 	m_isAutohideWindowShown= false;
+	m_acceptFocus= true;
 	m_warnBarOverlap= true;
 	m_pDialog = new WarnBarOverlap(NULL);
 #if defined(__WXGTK__)
@@ -363,10 +364,17 @@ void WXAppBar::SetEntryInPager (bool v)
 
 void WXAppBar::SetAcceptFocus (bool accept)
 {
+	m_acceptFocus = accept;
 #if defined(__WXMSW__)
-	// TODO
-	(void)(accept);	// Remove warning
-	//assert (false);
+	HWND hwnd = (HWND) GetHandle();
+	if (hwnd) {
+		LONG_PTR exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+		if (accept)
+			exStyle &= ~WS_EX_NOACTIVATE;
+		else
+			exStyle |= WS_EX_NOACTIVATE;
+		SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle);
+	}
 #elif defined(__WXGTK__)	
 	// Get X11 handle for our window
 	GtkWindow *gtkWindow= (GtkWindow *) GetHandle();
@@ -378,6 +386,47 @@ void WXAppBar::SetAcceptFocus (bool accept)
 	assert (false);
 #endif
 }
+
+void WXAppBar::RefreshDockedLayout ()
+{
+	if (!IsShown()) {
+		Layout();
+		Fit();
+		return;
+	}
+#if defined(__WXMSW__)
+	if (m_currentDockingMode != NON_DOCKED) {
+		SetDockedModeStep1();
+		SetDockedModeStep2();
+	}
+	else {
+		Layout();
+		Fit();
+	}
+#elif defined(__WXGTK__)
+	if (m_currentDockingMode != NON_DOCKED) {
+		Show(false);
+		Show(true);
+	}
+	else {
+		Layout();
+		Fit();
+	}
+#else
+	Layout();
+	Fit();
+#endif
+}
+
+#if defined(__WXMSW__)
+WXLRESULT WXAppBar::MSWWindowProc(WXUINT message, WXWPARAM wParam, WXLPARAM lParam)
+{
+	if (!m_acceptFocus && message == WM_MOUSEACTIVATE) {
+		return MA_NOACTIVATE;
+	}
+	return wxDialog::MSWWindowProc(message, wParam, lParam);
+}
+#endif
 
 #if defined(__WXMSW__)
 //void WXAppBar::AppBarCallback (UINT uMsg, WPARAM wParam, LPARAM lParam)

@@ -90,6 +90,9 @@ private:
     /// wxEVT_LEFT_DOWN event handler for ID_ACTIVATIONKEY
     void OnLeftDown( wxMouseEvent& event );
 
+    /// wxEVT_KEY_DOWN event handler for ID_TEXTCTRL
+    void OnKeyDown( wxKeyEvent& event );
+
     /// wxEVT_KEY_UP event handler for ID_TEXTCTRL
     void OnKeyUp( wxKeyEvent& event );
 

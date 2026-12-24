@@ -39,42 +39,224 @@
 #include "simplelog.h"
 
 
+#if defined(WIN32)
+static bool IsExtendedVirtualKey(int vk) {
+	switch (vk) {
+	case VK_UP:
+	case VK_DOWN:
+	case VK_LEFT:
+	case VK_RIGHT:
+	case VK_INSERT:
+	case VK_DELETE:
+	case VK_HOME:
+	case VK_END:
+	case VK_PRIOR:
+	case VK_NEXT:
+	case VK_RCONTROL:
+	case VK_RMENU:
+	case VK_DIVIDE:
+		return true;
+	default:
+		return false;
+	}
+}
+#endif
+
 wxString KeyboardCode::GetName() const {
 	#if defined(__WXGTK__)
-		return wxString(XKeysymToString((KeySym) m_nativeKeyCode), wxConvLocal);
+		const char* s = XKeysymToString((KeySym) m_nativeKeyCode);
+		return s ? wxString(s, wxConvLocal) : wxString();
 	#else
-		UINT scanCode= ::MapVirtualKeyW(m_nativeKeyCode, MAPVK_VK_TO_VSC);
-		scanCode= scanCode << 16;
+		if (m_nativeKeyCode == 0) return wxString();
+		UINT scanCode = ::MapVirtualKeyW(m_nativeKeyCode, MAPVK_VK_TO_VSC);
+		LONG lParam = (LONG)(scanCode << 16);
+		if (IsExtendedVirtualKey(m_nativeKeyCode))
+			lParam |= (1L << 24);
 		char buffer[100] = { 0 };
-		::GetKeyNameTextA (scanCode, buffer, sizeof(buffer));
+		::GetKeyNameTextA (lParam, buffer, sizeof(buffer));
 		buffer[sizeof(buffer)-1]= 0;
-		return wxString(buffer, wxConvLocal);
+		wxString name(buffer, wxConvLocal);
+		if (name.IsEmpty()) {
+			switch (m_nativeKeyCode) {
+			case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT: return _T("Shift");
+			case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: return _T("Ctrl");
+			case VK_MENU: case VK_LMENU: case VK_RMENU: return _T("Alt");
+			case VK_SPACE: return _T("Space");
+			case VK_TAB: return _T("Tab");
+			case VK_RETURN: return _T("Enter");
+			case VK_BACK: return _T("Backspace");
+			case VK_ESCAPE: return _T("Esc");
+			case VK_DELETE: return _T("Delete");
+			case VK_UP: return _T("Up");
+			case VK_DOWN: return _T("Down");
+			case VK_LEFT: return _T("Left");
+			case VK_RIGHT: return _T("Right");
+			default: return wxString::Format(_T("VK_%d"), m_nativeKeyCode);
+			}
+		}
+		return name;
+	#endif
+}
+
+KeyboardCode::EKeySymbol KeyboardCode::GetSymbolType() const {
+	#if defined(__WXGTK__)
+		switch (m_nativeKeyCode) {
+		case XK_Shift_L:
+		case XK_Shift_R:
+			return SYM_SHIFT;
+		case XK_Tab:
+		case XK_ISO_Left_Tab:
+		case XK_KP_Tab:
+			return SYM_TAB;
+		case XK_space:
+		case XK_KP_Space:
+			return SYM_SPACE;
+		case XK_Return:
+		case XK_KP_Enter:
+			return SYM_ENTER;
+		case XK_BackSpace:
+			return SYM_BACKSPACE;
+		case XK_Up:
+		case XK_KP_Up:
+			return SYM_UP;
+		case XK_Down:
+		case XK_KP_Down:
+			return SYM_DOWN;
+		case XK_Left:
+		case XK_KP_Left:
+			return SYM_LEFT;
+		case XK_Right:
+		case XK_KP_Right:
+			return SYM_RIGHT;
+		default:
+			return SYM_TEXT;
+		}
+	#else
+		switch (m_nativeKeyCode) {
+		case VK_SHIFT:
+		case VK_LSHIFT:
+		case VK_RSHIFT:
+			return SYM_SHIFT;
+		case VK_TAB:
+			return SYM_TAB;
+		case VK_SPACE:
+			return SYM_SPACE;
+		case VK_RETURN:
+			return SYM_ENTER;
+		case VK_BACK:
+			return SYM_BACKSPACE;
+		case VK_UP:
+			return SYM_UP;
+		case VK_DOWN:
+			return SYM_DOWN;
+		case VK_LEFT:
+			return SYM_LEFT;
+		case VK_RIGHT:
+			return SYM_RIGHT;
+		default:
+			return SYM_TEXT;
+		}
+	#endif
+}
+
+wxString KeyboardCode::GetShortLabel() const {
+	#if defined(__WXGTK__)
+		switch (m_nativeKeyCode) {
+		case XK_Shift_L: case XK_Shift_R: return _T("SHIFT");
+		case XK_Control_L: case XK_Control_R: return _T("CTRL");
+		case XK_Alt_L: case XK_Alt_R: return _T("ALT");
+		case XK_Tab: case XK_ISO_Left_Tab: case XK_KP_Tab: return _T("TAB");
+		case XK_space: case XK_KP_Space: return _T("_");
+		case XK_Escape: return _T("ESC");
+		case XK_Delete: case XK_KP_Delete: return _T("DEL");
+		case XK_Return: case XK_KP_Enter: return _T("ENT");
+		case XK_BackSpace: return _T("BSP");
+		default: break;
+		}
+	#else
+		switch (m_nativeKeyCode) {
+		case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT: return _T("SHIFT");
+		case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: return _T("CTRL");
+		case VK_MENU: case VK_LMENU: case VK_RMENU: return _T("ALT");
+		case VK_TAB: return _T("TAB");
+		case VK_SPACE: return _T("_");
+		case VK_ESCAPE: return _T("ESC");
+		case VK_DELETE: return _T("DEL");
+		case VK_RETURN: return _T("ENT");
+		case VK_BACK: return _T("BSP");
+		default: break;
+		}
+	#endif
+	wxString name = GetName().Upper();
+	if (name.Length() > 5)
+		name = name.Left(5);
+	return name;
+}
+
+void KeyboardCode::SendKeyDown() {
+	if (m_nativeKeyCode == 0) return;
+	#if defined(__WXGTK__)
+		Display* d = (Display*) wxGetDisplay();
+		if (!d) return;
+		KeyCode k = XKeysymToKeycode(d, (KeySym) m_nativeKeyCode);
+		if (k != 0) {
+			XTestFakeKeyEvent(d, k, true, 0);
+			XFlush(d);
+		}
+	#else
+		UINT scanCode = ::MapVirtualKey(m_nativeKeyCode, MAPVK_VK_TO_VSC);
+		INPUT ip;
+		memset(&ip, 0, sizeof(ip));
+		ip.type = INPUT_KEYBOARD;
+		ip.ki.wVk = (WORD) m_nativeKeyCode;
+		ip.ki.wScan = (WORD) scanCode;
+		if (IsExtendedVirtualKey(m_nativeKeyCode))
+			ip.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+		SendInput(1, &ip, sizeof(ip));
+	#endif
+}
+
+void KeyboardCode::SendKeyUp() {
+	if (m_nativeKeyCode == 0) return;
+	#if defined(__WXGTK__)
+		Display* d = (Display*) wxGetDisplay();
+		if (!d) return;
+		KeyCode k = XKeysymToKeycode(d, (KeySym) m_nativeKeyCode);
+		if (k != 0) {
+			XTestFakeKeyEvent(d, k, false, 0);
+			XFlush(d);
+		}
+	#else
+		UINT scanCode = ::MapVirtualKey(m_nativeKeyCode, MAPVK_VK_TO_VSC);
+		INPUT ip;
+		memset(&ip, 0, sizeof(ip));
+		ip.type = INPUT_KEYBOARD;
+		ip.ki.wVk = (WORD) m_nativeKeyCode;
+		ip.ki.wScan = (WORD) scanCode;
+		ip.ki.dwFlags = KEYEVENTF_KEYUP;
+		if (IsExtendedVirtualKey(m_nativeKeyCode))
+			ip.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+		SendInput(1, &ip, sizeof(ip));
 	#endif
 }
 
 void KeyboardCode::SendKey() {
+	SendKeyDown();
+	SendKeyUp();
+}
+
+void KeyboardCode::SendAltTab() {
 	#if defined(__WXGTK__)
-		KeyCode k= XKeysymToKeycode((Display *) wxGetDisplay(), (KeySym) m_nativeKeyCode);
-		XTestFakeKeyEvent((Display *) wxGetDisplay(), k, true, 0);
-		XTestFakeKeyEvent((Display *) wxGetDisplay(), k, false, 0);
+		KeyboardCode altKey(XK_Alt_L);
+		KeyboardCode tabKey(XK_Tab);
 	#else
-		// It seems that, to work properly, SendInput() need both the virtual-key
-		// code and the scan code. Note that KEYEVENTF_EXTENDEDKEY flag is not used.
-		UINT scanCode = ::MapVirtualKey(m_nativeKeyCode, MAPVK_VK_TO_VSC);
-
-		INPUT ip;
-		memset(&ip, 0, sizeof(ip));
-		ip.type= INPUT_KEYBOARD;
-		ip.ki.wVk= m_nativeKeyCode;
-		ip.ki.wScan= (WORD) scanCode;
-
-		// Key press
-		SendInput(1, &ip, sizeof(ip));
-
-		// Key release
-		ip.ki.dwFlags|= KEYEVENTF_KEYUP;
-		SendInput(1, &ip, sizeof(ip));
+		KeyboardCode altKey(VK_MENU);
+		KeyboardCode tabKey(VK_TAB);
 	#endif
+	altKey.SendKeyDown();
+	tabKey.SendKeyDown();
+	tabKey.SendKeyUp();
+	altKey.SendKeyUp();
 }
 
 KeyboardCode KeyboardCode::ReadKeyCode() {
@@ -150,6 +332,29 @@ KeyboardCode KeyboardCode::FromScanCode (int scanCode) {
 
 // Given an wxKeyCode code returns the corresponding CKeyboardCode object
 KeyboardCode KeyboardCode::FromWXK (wxKeyCode kc) {
+
+	// Handle special keys whose wxKeyCode values fall inside 0..255 before FromChar()
+	#if defined(__WXGTK__)
+		switch (kc) {
+			case WXK_BACK: return KeyboardCode(XK_BackSpace);
+			case WXK_TAB: return KeyboardCode(XK_Tab);
+			case WXK_RETURN: return KeyboardCode(XK_Return);
+			case WXK_ESCAPE: return KeyboardCode(XK_Escape);
+			case WXK_SPACE: return KeyboardCode(XK_space);
+			case WXK_DELETE: return KeyboardCode(XK_Delete);
+			default: break;
+		}
+	#else
+		switch (kc) {
+			case WXK_BACK: return KeyboardCode(VK_BACK);
+			case WXK_TAB: return KeyboardCode(VK_TAB);
+			case WXK_RETURN: return KeyboardCode(VK_RETURN);
+			case WXK_ESCAPE: return KeyboardCode(VK_ESCAPE);
+			case WXK_SPACE: return KeyboardCode(VK_SPACE);
+			case WXK_DELETE: return KeyboardCode(VK_DELETE);
+			default: break;
+		}
+	#endif
 
 	// If the value is between 0..255 corresponds to the characters of the
 	// current locale, in particular the 32..127 subrange is for the ASCII

@@ -27,8 +27,10 @@
 #include "clickwindow.h"
 #include <wx/bitmap.h>
 #include "wx/xrc/xmlres.h"
+#include <vector>
 
 class wxBitmapButton;
+class wxBoxSizer;
 
 #define CLICK_WINDOW_BITMAP wxT("ID_CCLICKWINDOWBITMAP")
 #define CLICK_WINDOW_BITMAP_VERTICAL wxT("ID_CLICKWINDOWBITMAPVERTICAL")
@@ -49,6 +51,9 @@ private:
 
 	virtual void UpdateButtons (bool noClickStatus, CClickWindowController::EButton selected,
 		CClickWindowController::EButton locked);
+
+	virtual void RebuildMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled);
+	virtual void UpdateMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled);
 
 protected:
 	
@@ -112,6 +117,10 @@ protected:
     wxBitmapButton* m_btnScrollUp;
     wxBitmapButton* m_btnScrollDown;
     wxBitmapButton* m_btnShowFrame;
+    wxBitmapButton* m_btnToggleMacros;
+    wxBoxSizer* m_macroSizer;
+    std::vector<wxBitmapButton*> m_macroButtons;
+    bool m_isVertical;
 };
 
 #endif

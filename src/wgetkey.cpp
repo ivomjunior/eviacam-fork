@@ -139,6 +139,7 @@ void WGetKey::CreateControls()
 
     // Connect events and objects
     m_txtKey->Connect(ID_TEXTCTRL, wxEVT_LEFT_DOWN, wxMouseEventHandler(WGetKey::OnLeftDown), NULL, this);
+    m_txtKey->Connect(ID_TEXTCTRL, wxEVT_KEY_DOWN, wxKeyEventHandler(WGetKey::OnKeyDown), NULL, this);
     m_txtKey->Connect(ID_TEXTCTRL, wxEVT_KEY_UP, wxKeyEventHandler(WGetKey::OnKeyUp), NULL, this);
 ////@end WGetKey content construction
 
@@ -179,6 +180,16 @@ wxIcon WGetKey::GetIconResource( const wxString& name )
     wxUnusedVar(name);
     return wxNullIcon;
 ////@end WGetKey icon retrieval
+}
+
+/*!
+ * wxEVT_KEY_DOWN event handler for ID_TEXTCTRL
+ */
+
+void WGetKey::OnKeyDown( wxKeyEvent& event )
+{
+	// Swallow key down so Alt / Tab do not trigger menu activation or focus traversal
+	event.Skip(false);
 }
 
 /*!

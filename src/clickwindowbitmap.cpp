@@ -30,6 +30,7 @@
 
 
 #include "clickwindowbitmap.h"
+#include "macroicon.h"
 
 #include "resources/buttonNoClick.xpm"
 #include "resources/buttonLeft.xpm"
@@ -129,6 +130,9 @@ CClickWindowBitmap::CClickWindowBitmap( wxWindow* parent, const wxString& name)
 	m_btnScrollUp = NULL;
 	m_btnScrollDown = NULL;
 	m_btnShowFrame = NULL;
+	m_btnToggleMacros = NULL;
+	m_macroSizer = NULL;
+	m_isVertical = (name == CLICK_WINDOW_BITMAP_VERTICAL);
 
     Create(parent, name);
 }
@@ -159,6 +163,21 @@ void CClickWindowBitmap::CreateControls(const wxString& name)
     m_btnScrollUp = XRCCTRL(*this, "ID_BITMAPBUTTON_SCROLL_UP", wxBitmapButton);
     m_btnScrollDown = XRCCTRL(*this, "ID_BITMAPBUTTON_SCROLL_DOWN", wxBitmapButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BITMAPBUTTON", wxBitmapButton);
+
+	wxSizer* mainSizer = GetSizer();
+	if (mainSizer) {
+		int alignFlag = m_isVertical ? (wxALIGN_CENTER_HORIZONTAL | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
+		m_btnToggleMacros = new wxBitmapButton(this, ID_MACRO_TOGGLE_BTN,
+			CreateExpandCollapseBitmap(false, m_isVertical),
+			wxDefaultPosition, wxSize(48, 48), wxNO_BORDER);
+		m_btnToggleMacros->SetToolTip(_("Expand macros"));
+		mainSizer->Add(m_btnToggleMacros, 0, alignFlag, 1);
+
+		m_macroSizer = new wxBoxSizer(m_isVertical ? wxVERTICAL : wxHORIZONTAL);
+		mainSizer->Add(m_macroSizer, 0, m_isVertical ? wxALIGN_CENTER_HORIZONTAL : wxALIGN_CENTER_VERTICAL, 0);
+
+		ConnectToggleMacrosEvents(m_btnToggleMacros);
+	}
 
 	ConnectEvents ();
 }
@@ -343,5 +362,68 @@ void CClickWindowBitmap::OnMainWindowShow ( wxShowEvent& event )
 	}
 	// Set to true to propagate events to the text mode clickwindow
 	event.Skip (true);
+}
+
+static wxString BuildMacroTooltip(const MacroEntry& entry)
+{
+	wxString name = entry.key.GetName();
+	if (name.IsEmpty()) name = _T("?");
+	switch (entry.mode) {
+	case MACRO_TAP:
+		return name + _T(" (") + _("Press and release") + _T(")");
+	case MACRO_HOLD:
+		return name + _T(" (") + _("Hold (ON/OFF)") + _T(")");
+	case MACRO_REPEAT:
+		return name + wxString::Format(_T(" (%s, %u ms)"), _("Repeat (ON/OFF)").c_str(), entry.intervalMs);
+	default:
+		return name;
+	}
+}
+
+void CClickWindowBitmap::RebuildMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled)
+{
+	if (!m_macroSizer) return;
+
+	m_macroSizer->Clear(false);
+	for (size_t i = 0; i < m_macroButtons.size(); ++i) {
+		m_macroButtons[i]->Destroy();
+	}
+	m_macroButtons.clear();
+
+	int alignFlag = m_isVertical ? (wxALIGN_CENTER_HORIZONTAL | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
+	for (size_t i = 0; i < macros.size(); ++i) {
+		wxBitmap bmp = CreateMacroBitmap(macros[i].key, macros[i].mode, macros[i].active, enabled);
+		wxBitmapButton* btn = new wxBitmapButton(this, ID_MACRO_BTN_BASE + (int)i, bmp,
+			wxDefaultPosition, wxSize(48, 48), wxNO_BORDER);
+		btn->SetToolTip(BuildMacroTooltip(macros[i]));
+		m_macroSizer->Add(btn, 0, alignFlag, 1);
+		ConnectMacroButtonEvents(btn);
+		m_macroButtons.push_back(btn);
+	}
+
+	UpdateMacros(macros, expanded, enabled);
+	Layout();
+	Fit();
+}
+
+void CClickWindowBitmap::UpdateMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled)
+{
+	if (m_btnToggleMacros) {
+		m_btnToggleMacros->SetBitmapLabel(CreateExpandCollapseBitmap(expanded, m_isVertical));
+		m_btnToggleMacros->SetToolTip(expanded ? _("Collapse macros") : _("Expand macros"));
+		m_btnToggleMacros->Refresh();
+	}
+
+	size_t count = m_macroButtons.size();
+	if (macros.size() < count) count = macros.size();
+	for (size_t i = 0; i < count; ++i) {
+		wxBitmapButton* btn = m_macroButtons[i];
+		btn->SetBitmapLabel(CreateMacroBitmap(macros[i].key, macros[i].mode, macros[i].active, enabled));
+		btn->SetToolTip(BuildMacroTooltip(macros[i]));
+		btn->Enable(enabled);
+		btn->Show(expanded);
+		btn->Refresh();
+	}
+	Layout();
 }
 

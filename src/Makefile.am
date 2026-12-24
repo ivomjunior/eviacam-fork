@@ -23,6 +23,8 @@ noinst_HEADERS = wgetkey.h \
 	wcameradialog.h \
 	eviacamdefs.h \
 	hotkeymanager.h \
+	macromanager.h \
+	macroicon.h \
 	dwellclick.h \
 	gestureclick.h \
 	pointeraction.h \
@@ -144,6 +146,8 @@ eviacam_SOURCES = wgetkey.cpp \
 	wwizardmanager.cpp \
 	wcameradialog.cpp \
 	hotkeymanager.cpp \
+	macromanager.cpp \
+	macroicon.cpp \
 	dwellclick.cpp \
 	gestureclick.cpp \
 	pointeraction.cpp \
