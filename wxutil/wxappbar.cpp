@@ -892,7 +892,7 @@ void WXAppBar::SetDockedModeStep1()
 
 	switch (m_currentDockingMode) {
 	case TOP_DOCKED:
-		m_X = workArea.left + (workWidth - m_Width) / 2;
+		m_X = workArea.left;
 		m_Y = workArea.top;
 		break;
 	case BOTTOM_DOCKED:
