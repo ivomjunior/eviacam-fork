@@ -1,0 +1,274 @@
+name: Build eViacam
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC x64 developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Download wxWidgets 3.2.6 and OpenCV 4.6.0
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'C:\deps\wxwidgets' | Out-Null
+
+          $wxBase = 'https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.6'
+          $wxFiles = @(
+            'wxWidgets-3.2.6-headers.7z',
+            'wxMSW-3.2.6_vc14x_x64_Dev.7z',
+            'wxMSW-3.2.6_vc14x_x64_ReleaseDLL.7z'
+          )
+
+          foreach ($file in $wxFiles) {
+            $dst = Join-Path 'C:\deps' $file
+            Write-Host "Downloading $file..."
+            curl.exe -fL --retry 3 -o $dst "$wxBase/$file"
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download $file" }
+            7z x -y -oC:\deps\wxwidgets $dst | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Failed to extract $file" }
+          }
+
+          $cvUrl = 'https://github.com/opencv/opencv/releases/download/4.6.0/opencv-4.6.0-vc14_vc15.exe'
+          $cvDst = 'C:\deps\opencv-4.6.0-vc14_vc15.exe'
+          Write-Host 'Downloading OpenCV 4.6.0...'
+          curl.exe -fL --retry 3 -o $cvDst $cvUrl
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to download OpenCV 4.6.0' }
+          7z x -y -oC:\deps $cvDst | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to extract OpenCV 4.6.0' }
+
+          Write-Host 'wxWidgets lib dirs:'
+          Get-ChildItem -Path 'C:\deps\wxwidgets\lib' -Directory | Select-Object -ExpandProperty FullName
+          Write-Host 'OpenCV build dirs:'
+          Get-ChildItem -Path 'C:\deps\opencv\build\x64' -Directory | Select-Object -ExpandProperty FullName
+
+      - name: Generate config.h and streams.h shim
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'build_win\gen_inc', 'build_win\obj', 'build_win\dist' | Out-Null
+
+          @'
+          #pragma once
+          #define PACKAGE "eviacam"
+          #define PACKAGE_NAME "eviacam"
+          #define PACKAGE_VERSION "2.1.4"
+          #define VERSION "2.1.4"
+          #define COPYRIGHT "(C) 2008-19"
+          #define PUBLISHER "Cesar Mauri Loba"
+          '@ | Set-Content -Path 'build_win\gen_inc\config.h' -Encoding ASCII
+
+          @'
+          #pragma once
+          #ifndef _EVIACAM_STREAMS_SHIM_H_
+          #define _EVIACAM_STREAMS_SHIM_H_
+
+          #include <dshow.h>
+          #include <uuids.h>
+          #include <aviriff.h>
+
+          class CFactoryTemplate {
+          };
+
+          class FOURCCMap : public GUID {
+          public:
+              FOURCCMap(DWORD fourcc) {
+                  Data1 = fourcc;
+                  Data2 = 0x0000;
+                  Data3 = 0x0010;
+                  Data4[0] = 0x80;
+                  Data4[1] = 0x00;
+                  Data4[2] = 0x00;
+                  Data4[3] = 0xAA;
+                  Data4[4] = 0x00;
+                  Data4[5] = 0x38;
+                  Data4[6] = 0x9B;
+                  Data4[7] = 0x71;
+              }
+          };
+
+          #endif
+          '@ | Set-Content -Path 'build_win\gen_inc\streams.h' -Encoding ASCII
+
+      - name: Compile, link, and package Windows binary
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $wxLibDir = (Get-ChildItem -Path 'C:\deps\wxwidgets\lib' -Directory -Filter '*dll*' | Select-Object -First 1).FullName
+          if (-not $wxLibDir) { throw 'Could not find wxWidgets DLL lib directory' }
+          $wxSetupDir = Join-Path $wxLibDir 'mswu'
+          $cvLibDir = 'C:\deps\opencv\build\x64\vc15\lib'
+          $cvBinDir = 'C:\deps\opencv\build\x64\vc15\bin'
+
+          Write-Host "Using wxLibDir:   $wxLibDir"
+          Write-Host "Using wxSetupDir: $wxSetupDir"
+          Write-Host "Using cvLibDir:   $cvLibDir"
+          Write-Host "Using cvBinDir:   $cvBinDir"
+
+          # Compile Windows resources
+          rc.exe /nologo /fo build_win\gui.res /i src /i C:\deps\wxwidgets\include /i $wxSetupDir /d __WXMSW__ /d WXUSINGDLL /d NDEBUG src\gui.rc
+          if ($LASTEXITCODE -ne 0) { throw 'rc.exe failed' }
+
+          # Compile C source (simplelog)
+          cl.exe /nologo /O2 /MD /MP /W3 /c /Fo:build_win\obj\ `
+            /DWIN32 /DNDEBUG /D_WINDOWS /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS `
+            /I simplelog simplelog\simplelog.c
+          if ($LASTEXITCODE -ne 0) { throw 'cl.exe failed for simplelog.c' }
+
+          # Gather Windows C++ source files
+          $cppFiles = @()
+          $cppFiles += @(
+            'creavision\crvcamera.cpp',
+            'creavision\crvcamera_cv.cpp',
+            'creavision\crvcamera_enum.cpp',
+            'creavision\crvcamera_wdm.cpp',
+            'creavision\crvimage.cpp',
+            'creavision\crvnormroi.cpp',
+            'creavision\videoInput.cpp'
+          )
+          $cppFiles += (Get-ChildItem -Path 'wxutil' -Filter '*.cpp' -File).FullName
+          $cppFiles += (Get-ChildItem -Path 'wxcamwindow' -Filter '*.cpp' -File).FullName
+          $cppFiles += (Get-ChildItem -Path 'src' -Filter '*.cpp' -File).FullName
+
+          Write-Host "Compiling $($cppFiles.Count) C++ source files..."
+          $clArgs = @(
+            '/nologo', '/O2', '/MD', '/EHsc', '/GR', '/MP', '/W3', '/std:c++14', '/c',
+            '/Fo:build_win\obj\',
+            '/DWIN32', '/DNDEBUG', '/D_WINDOWS', '/DUNICODE', '/D_UNICODE',
+            '/DNOPCH', '/D__WXMSW__', '/DWXUSINGDLL', '/D_WIN32_WINNT=0x0601',
+            '/D_CRT_SECURE_NO_WARNINGS', '/D_WINSOCK_DEPRECATED_NO_WARNINGS',
+            '/I', 'build_win\gen_inc',
+            '/I', '.',
+            '/I', 'simplelog',
+            '/I', 'creavision',
+            '/I', 'wxcamwindow',
+            '/I', 'wxutil',
+            '/I', 'src',
+            '/I', 'C:\deps\wxwidgets\include',
+            '/I', $wxSetupDir,
+            '/I', 'C:\deps\opencv\build\include'
+          ) + $cppFiles
+
+          & cl.exe @clArgs
+          if ($LASTEXITCODE -ne 0) { throw 'cl.exe failed for C++ sources' }
+
+          # Link executable
+          $objFiles = (Get-ChildItem -Path 'build_win\obj' -Filter '*.obj' -File).FullName
+          $linkArgs = @(
+            '/NOLOGO',
+            '/SUBSYSTEM:WINDOWS',
+            '/OUT:build_win\dist\eviacam.exe',
+            "/LIBPATH:$wxLibDir",
+            "/LIBPATH:$cvLibDir"
+          ) + $objFiles + @(
+            'build_win\gui.res',
+            'wxmsw32u_core.lib',
+            'wxbase32u.lib',
+            'wxmsw32u_xrc.lib',
+            'wxbase32u_xml.lib',
+            'wxbase32u_net.lib',
+            'wxmsw32u_html.lib',
+            'wxmsw32u_adv.lib',
+            'wxmsw32u_aui.lib',
+            'wxmsw32u_richtext.lib',
+            'opencv_world460.lib',
+            'kernel32.lib',
+            'user32.lib',
+            'gdi32.lib',
+            'winspool.lib',
+            'comdlg32.lib',
+            'advapi32.lib',
+            'shell32.lib',
+            'ole32.lib',
+            'oleaut32.lib',
+            'uuid.lib',
+            'comctl32.lib',
+            'rpcrt4.lib',
+            'winmm.lib',
+            'strmiids.lib',
+            'quartz.lib',
+            'wsock32.lib'
+          )
+
+          & link.exe @linkArgs
+          if ($LASTEXITCODE -ne 0) { throw 'link.exe failed' }
+
+          # Copy runtime DLLs and assets
+          Copy-Item -Path (Join-Path $cvBinDir 'opencv_world460.dll') -Destination 'build_win\dist\' -Force
+          Copy-Item -Path (Join-Path $wxLibDir '*.dll') -Destination 'build_win\dist\' -Force
+          Copy-Item -Path 'src\resources' -Destination 'build_win\dist\resources' -Recurse -Force
+          Copy-Item -Path 'src\data\haarcascade_frontalface_default.xml' -Destination 'build_win\dist\' -Force
+          Copy-Item -Path 'doc\*.png' -Destination 'build_win\dist\' -Force
+          Copy-Item -Path 'doc\*.wav' -Destination 'build_win\dist\' -Force
+          Copy-Item -Path 'THANKS' -Destination 'build_win\dist\' -Force
+
+          # Compile translations if msgfmt is available
+          $msgfmt = (Get-Command msgfmt -ErrorAction SilentlyContinue).Source
+          if (-not $msgfmt -and (Test-Path 'C:\msys64\usr\bin\msgfmt.exe')) {
+            $msgfmt = 'C:\msys64\usr\bin\msgfmt.exe'
+          }
+          if ($msgfmt) {
+            Write-Host "Compiling translations using $msgfmt..."
+            Get-ChildItem -Path 'po' -Filter '*.po' -File | ForEach-Object {
+              $lang = $_.BaseName
+              $langDir = Join-Path 'build_win\dist' $lang
+              New-Item -ItemType Directory -Force -Path $langDir | Out-Null
+              & $msgfmt -o (Join-Path $langDir 'eviacam.mo') $_.FullName
+            }
+          } else {
+            Write-Host 'msgfmt not found; skipping translation compilation.'
+          }
+
+          Write-Host 'Packaged files:'
+          Get-ChildItem -Path 'build_win\dist' | Select-Object Name, Length
+
+      - name: Upload Windows portable build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eviacam-windows-x64
+          path: build_win/dist
+          if-no-files-found: error
+
+  build-linux:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            autoconf \
+            automake \
+            libtool \
+            autopoint \
+            gettext \
+            pkg-config \
+            libwxgtk3.2-dev \
+            libopencv-dev \
+            libgtk-3-dev \
+            libxtst-dev \
+            libxext-dev \
+            libv4l-dev
+
+      - name: Build eViacam
+        run: |
+          ./autogen.sh
+          ./configure
+          make -j$(nproc)
