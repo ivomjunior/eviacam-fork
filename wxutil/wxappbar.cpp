@@ -901,11 +901,11 @@ void WXAppBar::SetDockedModeStep1()
 		break;
 	case LEFT_DOCKED:
 		m_X = workArea.left;
-		m_Y = workArea.top + (workHeight - m_Height) / 2;
+		m_Y = workArea.top;
 		break;
 	case RIGHT_DOCKED:
 		m_X = workArea.right - m_Width;
-		m_Y = workArea.top + (workHeight - m_Height) / 2;
+		m_Y = workArea.top;
 		break;
 	case NON_DOCKED:
 	default:
