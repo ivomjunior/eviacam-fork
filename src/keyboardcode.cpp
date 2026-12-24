@@ -32,6 +32,8 @@
 	#include <X11/Xlib.h>
 	#include <X11/extensions/XTest.h>
 	#define XK_MISCELLANY
+	#define XK_LATIN1
+	#define XK_XKB_KEYS
 	#include <X11/keysymdef.h>
 	#include <X11/XKBlib.h>
 #endif
