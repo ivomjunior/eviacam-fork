@@ -468,8 +468,11 @@ void WXAppBar::OnSize( wxSizeEvent& event )
 void WXAppBar::OnMove( wxMoveEvent& event )
 {
 #if defined(__WXMSW__)
-	if (m_currentDockingMode != NON_DOCKED) {
-		SetSize(m_X, m_Y, m_Width, m_Height, 0);
+	if (m_currentDockingMode != NON_DOCKED && IsShown()) {
+		wxRect r = GetRect();
+		if (r.GetX() != m_X || r.GetY() != m_Y || r.GetWidth() != m_Width || r.GetHeight() != m_Height) {
+			SetSize(m_X, m_Y, m_Width, m_Height, 0);
+		}
 		Raise ();
 	}
 #endif
@@ -868,83 +871,47 @@ void WXAppBar::SetDockedModeStep1()
 		Refresh();
 	}
 
-	APPBARDATA abd;
-	ZeroMemory(&abd, sizeof(APPBARDATA));
+	Fit();
+	wxSize proposedSize = GetSize();
 
-	wxSize proposedSize = GetBestSize();
-	int screenWidth = GetSystemMetrics(SM_CXSCREEN);
-	int screenHeight = GetSystemMetrics(SM_CYSCREEN);
+	RECT workArea;
+	if (!SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0)) {
+		workArea.left = 0;
+		workArea.top = 0;
+		workArea.right = GetSystemMetrics(SM_CXSCREEN);
+		workArea.bottom = GetSystemMetrics(SM_CYSCREEN);
+	}
 
-	abd.cbSize = sizeof(APPBARDATA);
-	abd.hWnd = (HWND) GetHandle();
-	abd.uCallbackMessage = 12345; //WX_APPBAR_CALLBACK; // TODO: respond to these callback messages
+	int workWidth = workArea.right - workArea.left;
+	int workHeight = workArea.bottom - workArea.top;
+
+	m_Width = proposedSize.GetWidth();
+	m_Height = proposedSize.GetHeight();
+	if (m_Width > workWidth) m_Width = workWidth;
+	if (m_Height > workHeight) m_Height = workHeight;
 
 	switch (m_currentDockingMode) {
 	case TOP_DOCKED:
-		abd.uEdge = ABE_TOP;
-		abd.rc.left = 0;
-		abd.rc.top = 0;
-		abd.rc.right = screenWidth;
-		abd.rc.bottom = proposedSize.GetHeight();
+		m_X = workArea.left + (workWidth - m_Width) / 2;
+		m_Y = workArea.top;
 		break;
 	case BOTTOM_DOCKED:
-		abd.uEdge = ABE_BOTTOM;
-		abd.rc.left = 0;
-		abd.rc.top = screenHeight - proposedSize.GetHeight();
-		abd.rc.right = screenWidth;
-		abd.rc.bottom = screenHeight;
+		m_X = workArea.left + (workWidth - m_Width) / 2;
+		m_Y = workArea.bottom - m_Height;
 		break;
 	case LEFT_DOCKED:
-		abd.uEdge = ABE_LEFT;
-		abd.rc.left = 0;
-		abd.rc.top = 0;
-		abd.rc.right = proposedSize.GetWidth();
-		abd.rc.bottom = screenHeight;
+		m_X = workArea.left;
+		m_Y = workArea.top + (workHeight - m_Height) / 2;
 		break;
 	case RIGHT_DOCKED:
-		abd.uEdge = ABE_RIGHT;
-		abd.rc.left = screenWidth - proposedSize.GetWidth();
-		abd.rc.top = 0;
-		abd.rc.right = screenWidth;
-		abd.rc.bottom = screenHeight;
+		m_X = workArea.right - m_Width;
+		m_Y = workArea.top + (workHeight - m_Height) / 2;
 		break;
 	case NON_DOCKED:
 	default:
 		assert (false);
 		return;
 	}
-
-	// Register appbar
-	SHAppBarMessage (ABM_NEW, &abd);
-
-	SHAppBarMessage(ABM_QUERYPOS, &abd);	// Correct size if needed
-
-	// Re-calculate thickness against the approved edge
-	switch (m_currentDockingMode) {
-	case TOP_DOCKED:
-		abd.rc.bottom = abd.rc.top + proposedSize.GetHeight();
-		break;
-	case BOTTOM_DOCKED:
-		abd.rc.top = abd.rc.bottom - proposedSize.GetHeight();
-		break;
-	case LEFT_DOCKED:
-		abd.rc.right = abd.rc.left + proposedSize.GetWidth();
-		break;
-	case RIGHT_DOCKED:
-		abd.rc.left = abd.rc.right - proposedSize.GetWidth();
-		break;
-	case NON_DOCKED:
-	default:
-		assert (false);
-		break;
-	}
-
-	SHAppBarMessage(ABM_SETPOS, &abd);
-
-	m_X = abd.rc.left;
-	m_Y = abd.rc.top;
-	m_Width = abd.rc.right - abd.rc.left;
-	m_Height = abd.rc.bottom - abd.rc.top;
 }
 
 void WXAppBar::SetDockedModeStep2()
@@ -961,15 +928,7 @@ void WXAppBar::UnSetDockedModeStep1()
 
 void WXAppBar::UnSetDockedModeStep2()
 {
-	// Unregister app bar
-	APPBARDATA abd;
-	ZeroMemory(&abd, sizeof(APPBARDATA));
-	abd.cbSize= sizeof(APPBARDATA);
-	abd.hWnd= (HWND) GetHandle();	
-	SHAppBarMessage (ABM_REMOVE, &abd);
-
-	wxSize proposedSize = GetBestSize();
-	SetSize(proposedSize.GetWidth(), proposedSize.GetHeight());
+	Fit();
 }
 
 void WXAppBar::SetAutohideModeStep ()
@@ -992,8 +951,7 @@ bool WXAppBar::Show (bool show)
 				SetWindowStyleFlag(style | wxCAPTION);
 				Refresh();
 			}
-			wxSize proposedSize = GetBestSize();
-			SetSize(proposedSize.GetWidth(), proposedSize.GetHeight());
+			Fit();
 		}
 #endif
 		return wxDialog::Show (show);

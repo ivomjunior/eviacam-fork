@@ -102,6 +102,30 @@ jobs:
           #endif
           '@ | Set-Content -Path 'build_win\gen_inc\streams.h' -Encoding ASCII
 
+          @'
+          <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+            <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+              <security>
+                <requestedPrivileges>
+                  <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+                </requestedPrivileges>
+              </security>
+            </trustInfo>
+            <dependency>
+              <dependentAssembly>
+                <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>
+              </dependentAssembly>
+            </dependency>
+            <application xmlns="urn:schemas-microsoft-com:asm.v3">
+              <windowsSettings>
+                <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+                <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+              </windowsSettings>
+            </application>
+          </assembly>
+          '@ | Set-Content -Path 'build_win\eviacam.manifest' -Encoding UTF8
+
       - name: Compile, link, and package Windows binary
         shell: pwsh
         run: |
@@ -119,7 +143,7 @@ jobs:
           Write-Host "Using cvBinDir:   $cvBinDir"
 
           # Compile Windows resources
-          rc.exe /nologo /fo build_win\gui.res /i src /i C:\deps\wxwidgets\include /i $wxSetupDir /d __WXMSW__ /d WXUSINGDLL /d NDEBUG src\gui.rc
+          rc.exe /nologo /fo build_win\gui.res /i src /i C:\deps\wxwidgets\include /i $wxSetupDir /d __WXMSW__ /d WXUSINGDLL /d NDEBUG /d wxUSE_NO_MANIFEST=1 src\gui.rc
           if ($LASTEXITCODE -ne 0) { throw 'rc.exe failed' }
 
           # Compile C source (simplelog)
@@ -170,6 +194,8 @@ jobs:
           $linkArgs = @(
             '/NOLOGO',
             '/SUBSYSTEM:WINDOWS',
+            '/MANIFEST:EMBED',
+            '/MANIFESTINPUT:build_win\eviacam.manifest',
             '/OUT:build_win\dist\eviacam.exe',
             "/LIBPATH:$wxLibDir",
             "/LIBPATH:$cvLibDir"
@@ -206,9 +232,11 @@ jobs:
           & link.exe @linkArgs
           if ($LASTEXITCODE -ne 0) { throw 'link.exe failed' }
 
+          Remove-Item -ErrorAction SilentlyContinue 'build_win\dist\eviacam.exp', 'build_win\dist\eviacam.lib', 'build_win\dist\eviacam.exe.manifest'
+
           # Copy runtime DLLs and assets
           Copy-Item -Path (Join-Path $cvBinDir 'opencv_world460.dll') -Destination 'build_win\dist\' -Force
-          Copy-Item -Path (Join-Path $wxLibDir '*.dll') -Destination 'build_win\dist\' -Force
+          Copy-Item -Path (Join-Path $wxLibDir '*32u_*.dll') -Destination 'build_win\dist\' -Force
           Copy-Item -Path 'src\resources' -Destination 'build_win\dist\resources' -Recurse -Force
           Copy-Item -Path 'src\data\haarcascade_frontalface_default.xml' -Destination 'build_win\dist\' -Force
           Copy-Item -Path 'doc\*.png' -Destination 'build_win\dist\' -Force
