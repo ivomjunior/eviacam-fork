@@ -1203,3 +1203,13 @@ msgstr "#Arrastar#"
 #: ../src/resources/clickWindowTextVertical.xrc:62
 msgid "#Double Click#"
 msgstr "#Duplo-clique#"
+
+#: ../src/resources/clickWindowBitmap.xrc:67
+#: ../src/resources/clickWindowBitmapVertical.xrc:67
+msgid "Right Drag"
+msgstr "Arrastar (direito)"
+
+#: ../src/resources/clickWindowText.xrc:58
+#: ../src/resources/clickWindowTextVertical.xrc:58
+msgid "#Right Drag#"
+msgstr "#Arrastar (dir.)#"

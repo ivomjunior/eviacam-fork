@@ -205,6 +205,10 @@ mousecmd::mousecmd CClickWindowController::GetAction(long x, long y)
 				if (!m_halfDragClick) retval= mousecmd::CMD_LEFT_DOWN;
 				else retval= mousecmd::CMD_LEFT_UP;
 				break;
+			case CClickWindowController::DRAG_RIGHT:
+				if (!m_halfDragClick) retval= mousecmd::CMD_RIGHT_DOWN;
+				else retval= mousecmd::CMD_RIGHT_UP;
+				break;
 			case CClickWindowController::DBLCLICK:
 				retval= mousecmd::CMD_DOUBLE_CLICK;
 				break;
@@ -335,7 +339,7 @@ void CClickWindowController::OnActionDoneEvent(const ActionDoneEvent& event) {
 	// mouse event is received otherwise update internal state
 	if (!IsCursorOverWindow(x,y))
 	{
-		if (m_currentButton== CClickWindowController::DRAG)
+		if (m_currentButton== CClickWindowController::DRAG || m_currentButton== CClickWindowController::DRAG_RIGHT)
 		{
 			if (!m_halfDragClick) m_halfDragClick= true;
 			else
@@ -357,10 +361,15 @@ void CClickWindowController::NotifyButtonClick (CClickWindowController::EButton 
 	if (m_enabled)
 	{
 		if (button== CClickWindowController::NO_CLICK)
+		{
 			// Disable click
 			m_enabled= false;
+			m_halfDragClick= false;
+		}
 		else
 		{
+			if (button!= m_currentButton)
+				m_halfDragClick= false;
 			if (m_fastMode || (m_currentButton!= m_lockedButton && button== m_currentButton))				
 				m_lockedButton= button;
 			m_currentButton= button;

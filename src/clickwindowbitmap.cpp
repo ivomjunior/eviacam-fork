@@ -40,6 +40,8 @@
 #include "resources/buttonRightDisabled.xpm"
 #include "resources/buttonDrag.xpm"
 #include "resources/buttonDragDisabled.xpm"
+#include "resources/buttonDragRight.xpm"
+#include "resources/buttonDragRightDisabled.xpm"
 #include "resources/buttonDblLeft.xpm"
 #include "resources/buttonDblLeftDisabled.xpm"
 #include "resources/buttonHideMainWindow.xpm"
@@ -49,6 +51,9 @@
 #include "resources/buttonDragLocked.xpm"
 #include "resources/buttonDragSelectedLocked.xpm"
 #include "resources/buttonDragSelected.xpm"
+#include "resources/buttonDragRightLocked.xpm"
+#include "resources/buttonDragRightSelectedLocked.xpm"
+#include "resources/buttonDragRightSelected.xpm"
 #include "resources/buttonLeftLocked.xpm"
 #include "resources/buttonLeftSelectedLocked.xpm"
 #include "resources/buttonLeftSelected.xpm"
@@ -75,6 +80,10 @@ CClickWindowBitmap::CClickWindowBitmap( wxWindow* parent, const wxString& name)
 , m_bmpButtonDragSelectedLocked(buttonDragSelectedLocked)
 , m_bmpButtonDragSelected(buttonDragSelected)
 , m_bmpButtonDrag(buttonDrag)
+, m_bmpButtonDragRightLocked(buttonDragRightLocked)
+, m_bmpButtonDragRightSelectedLocked(buttonDragRightSelectedLocked)
+, m_bmpButtonDragRightSelected(buttonDragRightSelected)
+, m_bmpButtonDragRight(buttonDragRight)
 , m_bmpButtonHideMainWindow(buttonHideMainWindow)
 , m_bmpButtonLeftLocked(buttonLeftLocked)
 , m_bmpButtonLeftSelectedLocked(buttonLeftSelectedLocked)
@@ -97,6 +106,7 @@ CClickWindowBitmap::CClickWindowBitmap( wxWindow* parent, const wxString& name)
 	m_btnMiddle = NULL;
 	m_btnRight = NULL;
 	m_btnDrag = NULL;
+	m_btnDragRight = NULL;
 	m_btnDblLeft = NULL;
 	m_btnShowFrame = NULL;
 
@@ -124,6 +134,7 @@ void CClickWindowBitmap::CreateControls(const wxString& name)
     m_btnMiddle = XRCCTRL(*this, "ID_BITMAPBUTTON_MIDDLE", wxBitmapButton);
     m_btnRight = XRCCTRL(*this, "ID_BITMAPBUTTON_RIGHT", wxBitmapButton);
     m_btnDrag = XRCCTRL(*this, "ID_BITMAPBUTTON_DRAG", wxBitmapButton);
+    m_btnDragRight = XRCCTRL(*this, "ID_BITMAPBUTTON_DRAG_RIGHT", wxBitmapButton);
     m_btnDblLeft = XRCCTRL(*this, "ID_BITMAPBUTTON_DBLCLICK", wxBitmapButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BITMAPBUTTON", wxBitmapButton);
 
@@ -155,6 +166,11 @@ wxControl* CClickWindowBitmap::GetDragButton()
 	return m_btnDrag;
 }
 
+wxControl* CClickWindowBitmap::GetDragRightButton()
+{
+	return m_btnDragRight;
+}
+
 wxControl* CClickWindowBitmap::GetDblClickButton()
 {
 	return m_btnDblLeft;
@@ -176,6 +192,7 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 		m_btnMiddle->Enable();
 		m_btnRight->Enable();
 		m_btnDrag->Enable();
+		m_btnDragRight->Enable();
 		m_btnDblLeft->Enable();
 	}
 	else {
@@ -184,6 +201,7 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 		m_btnMiddle->Disable();
 		m_btnRight->Disable();
 		m_btnDrag->Disable();
+		m_btnDragRight->Disable();
 		m_btnDblLeft->Disable();
 	}
 
@@ -231,6 +249,17 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 			m_btnDrag->SetBitmapLabel (m_bmpButtonDragLocked);
 		else
 			m_btnDrag->SetBitmapLabel (m_bmpButtonDrag);
+
+	if (selected== CClickWindowController::DRAG_RIGHT)
+		if (locked== CClickWindowController::DRAG_RIGHT)
+			m_btnDragRight->SetBitmapLabel (m_bmpButtonDragRightSelectedLocked);
+		else
+			m_btnDragRight->SetBitmapLabel (m_bmpButtonDragRightSelected);
+	else
+		if (locked== CClickWindowController::DRAG_RIGHT)
+			m_btnDragRight->SetBitmapLabel (m_bmpButtonDragRightLocked);
+		else
+			m_btnDragRight->SetBitmapLabel (m_bmpButtonDragRight);
 
 	if (selected== CClickWindowController::DBLCLICK)
 		if (locked== CClickWindowController::DBLCLICK)

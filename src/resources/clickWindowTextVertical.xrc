@@ -58,6 +58,14 @@
             <object class="sizeritem">
                 <flag>wxGROW|wxALL</flag>
                 <border>3</border>
+                <object class="wxToggleButton" name="ID_BTN_DRAG_RIGHT">
+                    <label>#Right Drag#</label>
+                    <checked>0</checked>
+                </object>
+            </object>
+            <object class="sizeritem">
+                <flag>wxGROW|wxALL</flag>
+                <border>3</border>
                 <object class="wxToggleButton" name="ID_BTN_DBLCLICK">
                     <label>#Double Click#</label>
                     <checked>0</checked>

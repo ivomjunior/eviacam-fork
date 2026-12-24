@@ -137,6 +137,12 @@ mousecmd::mousecmd CDwellClick::ProcessMotion (int dxPix, int dyPix, unsigned in
 				case mousecmd::CMD_LEFT_UP:
 					m_mouseControl->LeftUp();
 					break;
+				case mousecmd::CMD_RIGHT_DOWN:
+					m_mouseControl->RightDown();
+					break;
+				case mousecmd::CMD_RIGHT_UP:
+					m_mouseControl->RightUp();
+					break;
 				case mousecmd::CMD_DOUBLE_CLICK:
 					m_mouseControl->LeftDblClick();
 					break;

@@ -103,6 +103,7 @@ void CClickWindow::ConnectEvents() {
 	ConnectButtonEvents(GetMiddleButton());
 	ConnectButtonEvents(GetRightButton());
 	ConnectButtonEvents(GetDragButton());
+	ConnectButtonEvents(GetDragRightButton());
 	ConnectButtonEvents(GetDblClickButton());
 	ConnectButtonEvents(GetShowFrame());
 }
@@ -114,6 +115,7 @@ CClickWindowController::EButton CClickWindow::ButtonId2EButton (int id)
     if (id== GetMiddleButton()->GetId()) return CClickWindowController::MIDDLE;
     if (id== GetRightButton()->GetId()) return CClickWindowController::RIGHT;
     if (id== GetDragButton()->GetId()) return CClickWindowController::DRAG;
+    if (id== GetDragRightButton()->GetId()) return CClickWindowController::DRAG_RIGHT;
     if (id== GetDblClickButton()->GetId()) return CClickWindowController::DBLCLICK;
 	
     assert (false);

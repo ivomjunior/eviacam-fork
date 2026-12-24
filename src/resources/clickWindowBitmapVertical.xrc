@@ -66,6 +66,16 @@
             <object class="sizeritem">
                 <flag>wxALIGN_CENTER_HORIZONTAL|wxALL</flag>
                 <border>1</border>
+                <object class="wxBitmapButton" name="ID_BITMAPBUTTON_DRAG_RIGHT">
+                    <tooltip>Right Drag</tooltip>
+                    <style>wxNO_BORDER</style>
+                    <bitmap>buttonDragRight.xpm</bitmap>
+                    <disabled>buttonDragRightDisabled.xpm</disabled>
+                </object>
+            </object>
+            <object class="sizeritem">
+                <flag>wxALIGN_CENTER_HORIZONTAL|wxALL</flag>
+                <border>1</border>
                 <object class="wxBitmapButton" name="ID_BITMAPBUTTON_DBLCLICK">
                     <tooltip>Double Click</tooltip>
                     <style>wxNO_BORDER</style>

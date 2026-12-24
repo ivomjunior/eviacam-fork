@@ -65,6 +65,11 @@ nobase_dist_pkgdata_DATA = \
 	resources/buttonDragSelectedLocked.xpm \
 	resources/buttonDragSelected.xpm \
 	resources/buttonDrag.xpm \
+	resources/buttonDragRightDisabled.xpm \
+	resources/buttonDragRightLocked.xpm \
+	resources/buttonDragRightSelectedLocked.xpm \
+	resources/buttonDragRightSelected.xpm \
+	resources/buttonDragRight.xpm \
 	resources/buttonHideMainWindow.xpm \
 	resources/buttonLeftDisabled.xpm \
 	resources/buttonLeftLocked.xpm \

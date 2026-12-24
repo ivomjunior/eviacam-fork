@@ -57,20 +57,20 @@ protected:
     virtual wxControl* GetMiddleButton();
     virtual wxControl* GetRightButton();
     virtual wxControl* GetDragButton();
+    virtual wxControl* GetDragRightButton();
     virtual wxControl* GetDblClickButton();
     virtual wxControl* GetShowFrame();
 
-	void UpdateSelectedButtons ( wxControl* btnSelected, wxControl* btnNoSelected1, 
-								 wxControl* btnNoSelected2, wxControl* btnNoSelected3, wxControl* btnNoSelected4);
+	void UpdateSelectedButtons ( wxControl* btnSelected );
 
-	void UpdateLockedButtons ( wxControl* btnLocked, wxControl* btnNoLocked1, 
-							   wxControl* btnNoLocked2, wxControl* btnNoLocked3, wxControl* btnNoLocked4);
+	void UpdateLockedButtons ( wxControl* btnLocked );
 
     wxToggleButton* m_noClickButton;
     wxToggleButton* m_leftButton;
     wxToggleButton* m_middleButton;
     wxToggleButton* m_rightButton;
     wxToggleButton* m_dragButton;
+    wxToggleButton* m_dragRightButton;
     wxToggleButton* m_dblClickButton;
     wxButton* m_btnShowFrame;
 };

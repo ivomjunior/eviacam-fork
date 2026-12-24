@@ -45,6 +45,7 @@ CClickWindowText::CClickWindowText( wxWindow* parent,  const wxString& name)
     m_middleButton = NULL;
     m_rightButton = NULL;
     m_dragButton = NULL;
+    m_dragRightButton = NULL;
     m_dblClickButton = NULL;
     m_btnShowFrame = NULL;
 
@@ -73,6 +74,7 @@ void CClickWindowText::CreateControls(const wxString& name)
     m_middleButton = XRCCTRL(*this, "ID_BTN_MIDDLE", wxToggleButton);
     m_rightButton = XRCCTRL(*this, "ID_BTN_RIGHT", wxToggleButton);
     m_dragButton = XRCCTRL(*this, "ID_BTN_DRAG", wxToggleButton);
+    m_dragRightButton = XRCCTRL(*this, "ID_BTN_DRAG_RIGHT", wxToggleButton);
     m_dblClickButton = XRCCTRL(*this, "ID_BTN_DBLCLICK", wxToggleButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BUTTON_SHOW_FRAME", wxButton);
 
@@ -88,19 +90,22 @@ void CClickWindowText::UpdateButtons (bool noClickStatus, CClickWindowController
 	switch (selected)
 	{
 	case CClickWindowController::LEFT:
-		UpdateSelectedButtons (GetLeftButton(), GetMiddleButton(), GetRightButton(), GetDragButton(), GetDblClickButton());
+		UpdateSelectedButtons (GetLeftButton());
 		break;
 	case CClickWindowController::MIDDLE:
-		UpdateSelectedButtons (GetMiddleButton(), GetRightButton(), GetDragButton(), GetDblClickButton(), GetLeftButton());
+		UpdateSelectedButtons (GetMiddleButton());
 		break;
 	case CClickWindowController::RIGHT:
-		UpdateSelectedButtons (GetRightButton(), GetDragButton(), GetDblClickButton(), GetLeftButton(), GetMiddleButton());
+		UpdateSelectedButtons (GetRightButton());
 		break;
 	case CClickWindowController::DRAG:
-		UpdateSelectedButtons (GetDragButton(), GetDblClickButton(), GetLeftButton(), GetMiddleButton(), GetRightButton());
+		UpdateSelectedButtons (GetDragButton());
+		break;
+	case CClickWindowController::DRAG_RIGHT:
+		UpdateSelectedButtons (GetDragRightButton());
 		break;
 	case CClickWindowController::DBLCLICK:
-		UpdateSelectedButtons (GetDblClickButton(), GetLeftButton(), GetMiddleButton(), GetRightButton(), GetDragButton());
+		UpdateSelectedButtons (GetDblClickButton());
 		break;
 	default:
 		assert (false);
@@ -110,63 +115,61 @@ void CClickWindowText::UpdateButtons (bool noClickStatus, CClickWindowController
 	switch (locked)
 	{
 	case CClickWindowController::LEFT:
-		UpdateLockedButtons (GetLeftButton(), GetMiddleButton(), GetRightButton(), GetDragButton(), GetDblClickButton());
+		UpdateLockedButtons (GetLeftButton());
 		break;
 	case CClickWindowController::MIDDLE:
-		UpdateLockedButtons (GetMiddleButton(), GetRightButton(), GetDragButton(), GetDblClickButton(), GetLeftButton());
+		UpdateLockedButtons (GetMiddleButton());
 		break;
 	case CClickWindowController::RIGHT:
-		UpdateLockedButtons (GetRightButton(), GetDragButton(), GetDblClickButton(), GetLeftButton(), GetMiddleButton());
+		UpdateLockedButtons (GetRightButton());
 		break;
 	case CClickWindowController::DRAG:
-		UpdateLockedButtons (GetDragButton(), GetDblClickButton(), GetLeftButton(), GetMiddleButton(), GetRightButton());
+		UpdateLockedButtons (GetDragButton());
+		break;
+	case CClickWindowController::DRAG_RIGHT:
+		UpdateLockedButtons (GetDragRightButton());
 		break;
 	case CClickWindowController::DBLCLICK:
-		UpdateLockedButtons (GetDblClickButton(), GetLeftButton(), GetMiddleButton(), GetRightButton(), GetDragButton());
+		UpdateLockedButtons (GetDblClickButton());
 		break;
 	default:
 		assert (false);
 	}
 }
 
-void CClickWindowText::UpdateSelectedButtons (wxControl* btnSelected, wxControl* btnNoSelected1, 
-								 wxControl* btnNoSelected2,wxControl* btnNoSelected3,wxControl* btnNoSelected4)
+void CClickWindowText::UpdateSelectedButtons (wxControl* btnSelected)
 {
-	if (!((wxToggleButton*)btnSelected)->GetValue()) ((wxToggleButton*)btnSelected)->SetValue (true);
-	if (((wxToggleButton*)btnNoSelected1)->GetValue()) ((wxToggleButton*)btnNoSelected1)->SetValue (false);
-	if (((wxToggleButton*)btnNoSelected2)->GetValue()) ((wxToggleButton*)btnNoSelected2)->SetValue (false);
-	if (((wxToggleButton*)btnNoSelected3)->GetValue())((wxToggleButton*) btnNoSelected3)->SetValue (false);
-	if (((wxToggleButton*)btnNoSelected4)->GetValue())((wxToggleButton*) btnNoSelected4)->SetValue (false);
-	
+	wxControl* buttons[] = {
+		GetLeftButton(), GetMiddleButton(), GetRightButton(),
+		GetDragButton(), GetDragRightButton(), GetDblClickButton()
+	};
+	for (unsigned int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
+		wxToggleButton* btn = (wxToggleButton*)buttons[i];
+		bool shouldSelect = (buttons[i] == btnSelected);
+		if (btn->GetValue() != shouldSelect)
+			btn->SetValue(shouldSelect);
+	}
 }
 
-void CClickWindowText::UpdateLockedButtons (wxControl* btnLocked, wxControl* btnNoLocked1, 
-											 wxControl* btnNoLocked2, wxControl* btnNoLocked3, wxControl* btnNoLocked4)
+void CClickWindowText::UpdateLockedButtons (wxControl* btnLocked)
 {
-	wxString label= ((wxToggleButton*)btnLocked)->GetLabel();
-	label.SetChar (0, wxChar('['));
-	label.SetChar (label.Length()-1, wxChar(']'));
-	((wxToggleButton*)btnLocked)->SetLabel(label);
-
-	label= ((wxToggleButton*)btnNoLocked1)->GetLabel();
-	label.SetChar (0, wxChar(' '));
-	label.SetChar (label.Length()-1, wxChar(' '));
-	((wxToggleButton*)btnNoLocked1)->SetLabel(label);
-
-	label= ((wxToggleButton*)btnNoLocked2)->GetLabel();
-	label.SetChar (0, wxChar(' '));
-	label.SetChar (label.Length()-1, wxChar(' '));
-	((wxToggleButton*)btnNoLocked2)->SetLabel(label);
-
-	label= ((wxToggleButton*)btnNoLocked3)->GetLabel();
-	label.SetChar (0, wxChar(' '));
-	label.SetChar (label.Length()-1, wxChar(' '));
-	((wxToggleButton*)btnNoLocked3)->SetLabel(label);
-
-	label= ((wxToggleButton*)btnNoLocked4)->GetLabel();
-	label.SetChar (0, wxChar(' '));
-	label.SetChar (label.Length()-1, wxChar(' '));
-	((wxToggleButton*)btnNoLocked4)->SetLabel(label);
+	wxControl* buttons[] = {
+		GetLeftButton(), GetMiddleButton(), GetRightButton(),
+		GetDragButton(), GetDragRightButton(), GetDblClickButton()
+	};
+	for (unsigned int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
+		wxToggleButton* btn = (wxToggleButton*)buttons[i];
+		wxString label = btn->GetLabel();
+		if (buttons[i] == btnLocked) {
+			label.SetChar (0, wxChar('['));
+			label.SetChar (label.Length()-1, wxChar(']'));
+		}
+		else {
+			label.SetChar (0, wxChar(' '));
+			label.SetChar (label.Length()-1, wxChar(' '));
+		}
+		btn->SetLabel(label);
+	}
 }
 
 wxControl* CClickWindowText::GetNoClickButton()
@@ -192,6 +195,11 @@ wxControl* CClickWindowText::GetRightButton()
 wxControl* CClickWindowText::GetDragButton()
 {
 	return m_dragButton;
+}
+
+wxControl* CClickWindowText::GetDragRightButton()
+{
+	return m_dragRightButton;
 }
 
 wxControl* CClickWindowText::GetDblClickButton()

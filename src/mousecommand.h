@@ -31,6 +31,8 @@ namespace mousecmd {
 		CMD_RIGHT_CLICK, 
 		CMD_LEFT_DOWN, 
 		CMD_LEFT_UP, 
+		CMD_RIGHT_DOWN,
+		CMD_RIGHT_UP,
 		CMD_DOUBLE_CLICK 
 	};
 };

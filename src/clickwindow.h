@@ -58,6 +58,7 @@ protected:
     virtual wxControl* GetMiddleButton()= 0;
     virtual wxControl* GetRightButton()= 0;
     virtual wxControl* GetDragButton()= 0;
+    virtual wxControl* GetDragRightButton()= 0;
     virtual wxControl* GetDblClickButton()= 0;
     virtual wxControl* GetShowFrame()= 0;
 	

@@ -234,7 +234,7 @@ void CPointerAction::ProcessMotion (float dxSensor, float dySensor)
 	}
 
 	if (cmd!= mousecmd::CMD_NO_CLICK && m_beepOnClick) {
-		if (cmd== mousecmd::CMD_LEFT_DOWN)
+		if (cmd== mousecmd::CMD_LEFT_DOWN || cmd== mousecmd::CMD_RIGHT_DOWN)
 			m_pLeftUpClickSound->Play (wxSOUND_ASYNC);
 		else
 			m_pClickSound->Play (wxSOUND_ASYNC);
