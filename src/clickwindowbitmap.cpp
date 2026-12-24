@@ -65,6 +65,16 @@
 #include "resources/buttonRightSelectedLocked.xpm"
 #include "resources/buttonRightSelected.xpm"
 #include "resources/buttonShowMainWindow.xpm"
+#include "resources/buttonScrollUp.xpm"
+#include "resources/buttonScrollUpDisabled.xpm"
+#include "resources/buttonScrollUpLocked.xpm"
+#include "resources/buttonScrollUpSelectedLocked.xpm"
+#include "resources/buttonScrollUpSelected.xpm"
+#include "resources/buttonScrollDown.xpm"
+#include "resources/buttonScrollDownDisabled.xpm"
+#include "resources/buttonScrollDownLocked.xpm"
+#include "resources/buttonScrollDownSelectedLocked.xpm"
+#include "resources/buttonScrollDownSelected.xpm"
 
 
 /*!
@@ -100,6 +110,14 @@ CClickWindowBitmap::CClickWindowBitmap( wxWindow* parent, const wxString& name)
 , m_bmpButtonRightSelected(buttonRightSelected)
 , m_bmpButtonRight(buttonRight)
 , m_bmpButtonShowMainWindow(buttonShowMainWindow)
+, m_bmpButtonScrollUpLocked(buttonScrollUpLocked)
+, m_bmpButtonScrollUpSelectedLocked(buttonScrollUpSelectedLocked)
+, m_bmpButtonScrollUpSelected(buttonScrollUpSelected)
+, m_bmpButtonScrollUp(buttonScrollUp)
+, m_bmpButtonScrollDownLocked(buttonScrollDownLocked)
+, m_bmpButtonScrollDownSelectedLocked(buttonScrollDownSelectedLocked)
+, m_bmpButtonScrollDownSelected(buttonScrollDownSelected)
+, m_bmpButtonScrollDown(buttonScrollDown)
 {
 	m_btnNoClick = NULL;
 	m_btnLeft = NULL;
@@ -108,6 +126,8 @@ CClickWindowBitmap::CClickWindowBitmap( wxWindow* parent, const wxString& name)
 	m_btnDrag = NULL;
 	m_btnDragRight = NULL;
 	m_btnDblLeft = NULL;
+	m_btnScrollUp = NULL;
+	m_btnScrollDown = NULL;
 	m_btnShowFrame = NULL;
 
     Create(parent, name);
@@ -136,6 +156,8 @@ void CClickWindowBitmap::CreateControls(const wxString& name)
     m_btnDrag = XRCCTRL(*this, "ID_BITMAPBUTTON_DRAG", wxBitmapButton);
     m_btnDragRight = XRCCTRL(*this, "ID_BITMAPBUTTON_DRAG_RIGHT", wxBitmapButton);
     m_btnDblLeft = XRCCTRL(*this, "ID_BITMAPBUTTON_DBLCLICK", wxBitmapButton);
+    m_btnScrollUp = XRCCTRL(*this, "ID_BITMAPBUTTON_SCROLL_UP", wxBitmapButton);
+    m_btnScrollDown = XRCCTRL(*this, "ID_BITMAPBUTTON_SCROLL_DOWN", wxBitmapButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BITMAPBUTTON", wxBitmapButton);
 
 	ConnectEvents ();
@@ -176,6 +198,16 @@ wxControl* CClickWindowBitmap::GetDblClickButton()
 	return m_btnDblLeft;
 }
 
+wxControl* CClickWindowBitmap::GetScrollUpButton()
+{
+	return m_btnScrollUp;
+}
+
+wxControl* CClickWindowBitmap::GetScrollDownButton()
+{
+	return m_btnScrollDown;
+}
+
 wxControl* CClickWindowBitmap::GetShowFrame()
 {
 	return m_btnShowFrame;
@@ -194,6 +226,8 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 		m_btnDrag->Enable();
 		m_btnDragRight->Enable();
 		m_btnDblLeft->Enable();
+		m_btnScrollUp->Enable();
+		m_btnScrollDown->Enable();
 	}
 	else {
 		m_btnNoClick->SetBitmapLabel (m_bmpButtonNoClickSelected);
@@ -203,6 +237,8 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 		m_btnDrag->Disable();
 		m_btnDragRight->Disable();
 		m_btnDblLeft->Disable();
+		m_btnScrollUp->Disable();
+		m_btnScrollDown->Disable();
 	}
 
 	/* Update bitmaps */
@@ -271,6 +307,28 @@ void CClickWindowBitmap::UpdateButtons (bool noClickStatus, CClickWindowControll
 			m_btnDblLeft->SetBitmapLabel (m_bmpButtonDblLeftLocked);
 		else
 			m_btnDblLeft->SetBitmapLabel (m_bmpButtonDblLeft);
+
+	if (selected== CClickWindowController::SCROLL_UP)
+		if (locked== CClickWindowController::SCROLL_UP)
+			m_btnScrollUp->SetBitmapLabel (m_bmpButtonScrollUpSelectedLocked);
+		else
+			m_btnScrollUp->SetBitmapLabel (m_bmpButtonScrollUpSelected);
+	else
+		if (locked== CClickWindowController::SCROLL_UP)
+			m_btnScrollUp->SetBitmapLabel (m_bmpButtonScrollUpLocked);
+		else
+			m_btnScrollUp->SetBitmapLabel (m_bmpButtonScrollUp);
+
+	if (selected== CClickWindowController::SCROLL_DOWN)
+		if (locked== CClickWindowController::SCROLL_DOWN)
+			m_btnScrollDown->SetBitmapLabel (m_bmpButtonScrollDownSelectedLocked);
+		else
+			m_btnScrollDown->SetBitmapLabel (m_bmpButtonScrollDownSelected);
+	else
+		if (locked== CClickWindowController::SCROLL_DOWN)
+			m_btnScrollDown->SetBitmapLabel (m_bmpButtonScrollDownLocked);
+		else
+			m_btnScrollDown->SetBitmapLabel (m_bmpButtonScrollDown);
 }
 
 void CClickWindowBitmap::OnMainWindowShow ( wxShowEvent& event )

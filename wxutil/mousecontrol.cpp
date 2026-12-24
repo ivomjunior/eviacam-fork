@@ -527,3 +527,47 @@ void CMouseControl::LeftDblClick ()
 	sleep_milliseconds(m_sendActionWait);
 	LeftClick ();
 }
+
+void CMouseControl::WheelUp (int steps)
+{
+	if (steps <= 0) return;
+#if defined(WIN32)
+	INPUT ip;
+	ip.type = INPUT_MOUSE;
+	ip.mi.dx = 0;
+	ip.mi.dy = 0;
+	ip.mi.mouseData = static_cast<DWORD>(steps * WHEEL_DELTA);
+	ip.mi.dwFlags = MOUSEEVENTF_WHEEL;
+	ip.mi.time = 0;
+	ip.mi.dwExtraInfo = MOUSE_EXTRA_INFO;
+	SendInput(1, &ip, sizeof(ip));
+#else
+	for (int i = 0; i < steps; ++i) {
+		XTestFakeButtonEvent(static_cast<Display*>(m_pDisplay), 4, True, CurrentTime);
+		XTestFakeButtonEvent(static_cast<Display*>(m_pDisplay), 4, False, CurrentTime);
+	}
+	XFlush(static_cast<Display*>(m_pDisplay));
+#endif
+}
+
+void CMouseControl::WheelDown (int steps)
+{
+	if (steps <= 0) return;
+#if defined(WIN32)
+	INPUT ip;
+	ip.type = INPUT_MOUSE;
+	ip.mi.dx = 0;
+	ip.mi.dy = 0;
+	ip.mi.mouseData = static_cast<DWORD>(-steps * WHEEL_DELTA);
+	ip.mi.dwFlags = MOUSEEVENTF_WHEEL;
+	ip.mi.time = 0;
+	ip.mi.dwExtraInfo = MOUSE_EXTRA_INFO;
+	SendInput(1, &ip, sizeof(ip));
+#else
+	for (int i = 0; i < steps; ++i) {
+		XTestFakeButtonEvent(static_cast<Display*>(m_pDisplay), 5, True, CurrentTime);
+		XTestFakeButtonEvent(static_cast<Display*>(m_pDisplay), 5, False, CurrentTime);
+	}
+	XFlush(static_cast<Display*>(m_pDisplay));
+#endif
+}

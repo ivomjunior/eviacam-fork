@@ -47,6 +47,8 @@ CClickWindowText::CClickWindowText( wxWindow* parent,  const wxString& name)
     m_dragButton = NULL;
     m_dragRightButton = NULL;
     m_dblClickButton = NULL;
+    m_scrollUpButton = NULL;
+    m_scrollDownButton = NULL;
     m_btnShowFrame = NULL;
 
 	Create(parent, name);
@@ -76,6 +78,8 @@ void CClickWindowText::CreateControls(const wxString& name)
     m_dragButton = XRCCTRL(*this, "ID_BTN_DRAG", wxToggleButton);
     m_dragRightButton = XRCCTRL(*this, "ID_BTN_DRAG_RIGHT", wxToggleButton);
     m_dblClickButton = XRCCTRL(*this, "ID_BTN_DBLCLICK", wxToggleButton);
+    m_scrollUpButton = XRCCTRL(*this, "ID_BTN_SCROLL_UP", wxToggleButton);
+    m_scrollDownButton = XRCCTRL(*this, "ID_BTN_SCROLL_DOWN", wxToggleButton);
     m_btnShowFrame = XRCCTRL(*this, "ID_BUTTON_SHOW_FRAME", wxButton);
 
 	ConnectEvents();
@@ -107,6 +111,12 @@ void CClickWindowText::UpdateButtons (bool noClickStatus, CClickWindowController
 	case CClickWindowController::DBLCLICK:
 		UpdateSelectedButtons (GetDblClickButton());
 		break;
+	case CClickWindowController::SCROLL_UP:
+		UpdateSelectedButtons (GetScrollUpButton());
+		break;
+	case CClickWindowController::SCROLL_DOWN:
+		UpdateSelectedButtons (GetScrollDownButton());
+		break;
 	default:
 		assert (false);
 	}
@@ -132,6 +142,12 @@ void CClickWindowText::UpdateButtons (bool noClickStatus, CClickWindowController
 	case CClickWindowController::DBLCLICK:
 		UpdateLockedButtons (GetDblClickButton());
 		break;
+	case CClickWindowController::SCROLL_UP:
+		UpdateLockedButtons (GetScrollUpButton());
+		break;
+	case CClickWindowController::SCROLL_DOWN:
+		UpdateLockedButtons (GetScrollDownButton());
+		break;
 	default:
 		assert (false);
 	}
@@ -141,7 +157,8 @@ void CClickWindowText::UpdateSelectedButtons (wxControl* btnSelected)
 {
 	wxControl* buttons[] = {
 		GetLeftButton(), GetMiddleButton(), GetRightButton(),
-		GetDragButton(), GetDragRightButton(), GetDblClickButton()
+		GetDragButton(), GetDragRightButton(), GetDblClickButton(),
+		GetScrollUpButton(), GetScrollDownButton()
 	};
 	for (unsigned int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
 		wxToggleButton* btn = (wxToggleButton*)buttons[i];
@@ -155,7 +172,8 @@ void CClickWindowText::UpdateLockedButtons (wxControl* btnLocked)
 {
 	wxControl* buttons[] = {
 		GetLeftButton(), GetMiddleButton(), GetRightButton(),
-		GetDragButton(), GetDragRightButton(), GetDblClickButton()
+		GetDragButton(), GetDragRightButton(), GetDblClickButton(),
+		GetScrollUpButton(), GetScrollDownButton()
 	};
 	for (unsigned int i = 0; i < sizeof(buttons) / sizeof(buttons[0]); ++i) {
 		wxToggleButton* btn = (wxToggleButton*)buttons[i];
@@ -205,6 +223,16 @@ wxControl* CClickWindowText::GetDragRightButton()
 wxControl* CClickWindowText::GetDblClickButton()
 {
 	return m_dblClickButton;
+}
+
+wxControl* CClickWindowText::GetScrollUpButton()
+{
+	return m_scrollUpButton;
+}
+
+wxControl* CClickWindowText::GetScrollDownButton()
+{
+	return m_scrollDownButton;
 }
 
 wxControl* CClickWindowText::GetShowFrame()

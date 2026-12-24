@@ -1213,3 +1213,35 @@ msgstr "Arrastar (direito)"
 #: ../src/resources/clickWindowTextVertical.xrc:58
 msgid "#Right Drag#"
 msgstr "#Arrastar (dir.)#"
+
+#: ../src/resources/clickWindowBitmap.xrc:87
+#: ../src/resources/clickWindowBitmapVertical.xrc:87
+msgid "Scroll Up"
+msgstr "Rolar para cima"
+
+#: ../src/resources/clickWindowBitmap.xrc:97
+#: ../src/resources/clickWindowBitmapVertical.xrc:97
+msgid "Scroll Down"
+msgstr "Rolar para baixo"
+
+#: ../src/resources/clickWindowText.xrc:74
+#: ../src/resources/clickWindowTextVertical.xrc:74
+msgid "#Scroll Up#"
+msgstr "#Rolar cima#"
+
+#: ../src/resources/clickWindowText.xrc:82
+#: ../src/resources/clickWindowTextVertical.xrc:82
+msgid "#Scroll Down#"
+msgstr "#Rolar baixo#"
+
+#: ../src/wconfiguration.cpp:575
+msgid "Scroll amount:"
+msgstr "Quantidade de rolagem:"
+
+#: ../src/wconfiguration.cpp:579
+msgid ""
+"Number of scroll steps per click\n"
+"when using Scroll Up / Scroll Down."
+msgstr ""
+"Número de passos de rolagem por clique\n"
+"ao usar Rolar para cima / Rolar para baixo."

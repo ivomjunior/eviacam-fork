@@ -74,6 +74,22 @@
             <object class="sizeritem">
                 <flag>wxGROW|wxALL</flag>
                 <border>3</border>
+                <object class="wxToggleButton" name="ID_BTN_SCROLL_UP">
+                    <label>#Scroll Up#</label>
+                    <checked>0</checked>
+                </object>
+            </object>
+            <object class="sizeritem">
+                <flag>wxGROW|wxALL</flag>
+                <border>3</border>
+                <object class="wxToggleButton" name="ID_BTN_SCROLL_DOWN">
+                    <label>#Scroll Down#</label>
+                    <checked>0</checked>
+                </object>
+            </object>
+            <object class="sizeritem">
+                <flag>wxGROW|wxALL</flag>
+                <border>3</border>
                 <object class="wxButton" name="ID_BUTTON_SHOW_FRAME">
                     <label>Hide main window</label>
                 </object>

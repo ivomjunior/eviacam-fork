@@ -31,6 +31,7 @@ CDwellClick::CDwellClick(CMouseControl& mc)
 , m_visualAlertsEnabled(false)
 , m_useClickWindow(false)
 , m_dwellToleranceArea(0)
+, m_scrollAmount(3)
 , m_mouseControl(&mc)
 {
 	m_pClickWindowController= new CClickWindowController(wxGetApp().GetController());
@@ -52,6 +53,7 @@ void CDwellClick::InitDefaults()
 	SetUseClickWindow (true);
 	SetDwellToleranceArea (3);	
 	SetDwellTime (10);	
+	SetScrollAmount (3);
 }
 
 void CDwellClick::WriteProfileData(wxConfigBase* pConfObj)
@@ -63,6 +65,7 @@ void CDwellClick::WriteProfileData(wxConfigBase* pConfObj)
 	pConfObj->Write(_T("useClickWindow"), (bool) GetUseClickWindow());
 	pConfObj->Write(_T("dwellToleranceArea"), (double) GetDwellToleranceArea());	
 	pConfObj->Write(_T("dwellTime"), (int) GetDwellTime());
+	pConfObj->Write(_T("scrollAmount"), (int) GetScrollAmount());
 
 	m_pClickWindowController->WriteProfileData (pConfObj);
 	pConfObj->SetPath (_T(".."));
@@ -81,6 +84,7 @@ void CDwellClick::ReadProfileData(wxConfigBase* pConfObj)
 	if (pConfObj->Read(_T("useClickWindow"), &valb)) SetUseClickWindow(valb);
 	if (pConfObj->Read(_T("dwellToleranceArea"), &vald)) SetDwellToleranceArea((unsigned int) vald);
 	if (pConfObj->Read(_T("dwellTime"), &val)) SetDwellTime(val);	
+	if (pConfObj->Read(_T("scrollAmount"), &val)) SetScrollAmount(val);
 
 	m_pClickWindowController->ReadProfileData (pConfObj);
 
@@ -145,6 +149,12 @@ mousecmd::mousecmd CDwellClick::ProcessMotion (int dxPix, int dyPix, unsigned in
 					break;
 				case mousecmd::CMD_DOUBLE_CLICK:
 					m_mouseControl->LeftDblClick();
+					break;
+				case mousecmd::CMD_SCROLL_UP:
+					m_mouseControl->WheelUp((int) m_scrollAmount);
+					break;
+				case mousecmd::CMD_SCROLL_DOWN:
+					m_mouseControl->WheelDown((int) m_scrollAmount);
 					break;
 				default:
 					assert (false);

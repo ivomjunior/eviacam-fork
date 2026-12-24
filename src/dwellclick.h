@@ -78,6 +78,15 @@ public:
 		m_dwellToleranceArea= (float) value;
 	}
 
+	unsigned int GetScrollAmount() const {
+		return m_scrollAmount;
+	}
+	void SetScrollAmount(unsigned int value) {
+		if (value < 1) value = 1;
+		if (value > 20) value = 20;
+		m_scrollAmount = value;
+	}
+
 	CClickWindowController& GetClickWindowController() {
 		return *m_pClickWindowController;
 	}
@@ -96,6 +105,7 @@ private:
 	//Define maximum distance (pixels) from pointer's starting countdown position
 	//where is allowed to move without cancelling current countdown.
 	float m_dwellToleranceArea;
+	unsigned int m_scrollAmount;
 	CClickWindowController* m_pClickWindowController;
 	CWaitTime m_dwellCountdown;
 	CVisualAlertProgress m_progressVisualAlert;

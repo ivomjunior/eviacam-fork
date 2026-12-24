@@ -94,6 +94,8 @@ class wxPanel;
 #define ID_STATIC_BEHAVIOUR 10082
 #define ID_CHOICE_BEHAVIOUR 10006
 #define ID_CHOICE5 10068
+#define ID_STATIC_SCROLL_AMOUNT 10132
+#define ID_SPINCTRL_SCROLL_AMOUNT 10133
 #define ID_CHECKBOX_AUTOHIDE 10113
 #define ID_STATICBOX_GESTURE_CLICK 10008
 #define ID_CHECKBOX 10034
@@ -234,6 +236,9 @@ private:
 
     /// wxEVT_COMMAND_CHOICE_SELECTED event handler for ID_CHOICE5
     void OnChoiceClickWindowModeSelected( wxCommandEvent& event );
+
+    /// wxEVT_COMMAND_SPINCTRL_UPDATED event handler for ID_SPINCTRL_SCROLL_AMOUNT
+    void OnSpinctrlScrollAmountUpdated( wxSpinEvent& event );
 
 #if defined(__WXGTK__)
     /// wxEVT_COMMAND_CHECKBOX_CLICKED event handler for ID_CHECKBOX_AUTOHIDE
@@ -395,6 +400,8 @@ private:
     wxChoice* m_choClickWindowBehaviour;
     wxStaticText* m_stDocking;
     wxChoice* m_choDockingMode;
+    wxStaticText* m_stScrollAmount;
+    wxSpinCtrl* m_spinScrollAmount;
 #if defined(__WXGTK__)
     wxCheckBox* m_chkAutohide;
 #endif

@@ -88,6 +88,16 @@ nobase_dist_pkgdata_DATA = \
 	resources/buttonRightSelectedLocked.xpm \
 	resources/buttonRightSelected.xpm \
 	resources/buttonRight.xpm \
+	resources/buttonScrollUpDisabled.xpm \
+	resources/buttonScrollUpLocked.xpm \
+	resources/buttonScrollUpSelectedLocked.xpm \
+	resources/buttonScrollUpSelected.xpm \
+	resources/buttonScrollUp.xpm \
+	resources/buttonScrollDownDisabled.xpm \
+	resources/buttonScrollDownLocked.xpm \
+	resources/buttonScrollDownSelectedLocked.xpm \
+	resources/buttonScrollDownSelected.xpm \
+	resources/buttonScrollDown.xpm \
 	resources/buttonShowMainWindow.xpm \
 	resources/usermoveh64.xpm \
 	resources/usermovev64.xpm

@@ -59,6 +59,8 @@ protected:
     virtual wxControl* GetDragButton();
     virtual wxControl* GetDragRightButton();
     virtual wxControl* GetDblClickButton();
+    virtual wxControl* GetScrollUpButton();
+    virtual wxControl* GetScrollDownButton();
     virtual wxControl* GetShowFrame();
 
 	void UpdateSelectedButtons ( wxControl* btnSelected );
@@ -72,6 +74,8 @@ protected:
     wxToggleButton* m_dragButton;
     wxToggleButton* m_dragRightButton;
     wxToggleButton* m_dblClickButton;
+    wxToggleButton* m_scrollUpButton;
+    wxToggleButton* m_scrollDownButton;
     wxButton* m_btnShowFrame;
 };
 

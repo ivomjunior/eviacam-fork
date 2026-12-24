@@ -212,6 +212,12 @@ mousecmd::mousecmd CClickWindowController::GetAction(long x, long y)
 			case CClickWindowController::DBLCLICK:
 				retval= mousecmd::CMD_DOUBLE_CLICK;
 				break;
+			case CClickWindowController::SCROLL_UP:
+				retval= mousecmd::CMD_SCROLL_UP;
+				break;
+			case CClickWindowController::SCROLL_DOWN:
+				retval= mousecmd::CMD_SCROLL_DOWN;
+				break;
 			default:
 				assert (false);
 			}

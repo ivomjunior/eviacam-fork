@@ -61,6 +61,8 @@ protected:
     virtual wxControl* GetDragButton();
     virtual wxControl* GetDragRightButton();
     virtual wxControl* GetDblClickButton();
+    virtual wxControl* GetScrollUpButton();
+    virtual wxControl* GetScrollDownButton();
     virtual wxControl* GetShowFrame();
 
 	wxBitmap m_bmpButtonDblLeftLocked;
@@ -91,6 +93,14 @@ protected:
 	wxBitmap m_bmpButtonRightSelected;
 	wxBitmap m_bmpButtonRight;
 	wxBitmap m_bmpButtonShowMainWindow;
+	wxBitmap m_bmpButtonScrollUpLocked;
+	wxBitmap m_bmpButtonScrollUpSelectedLocked;
+	wxBitmap m_bmpButtonScrollUpSelected;
+	wxBitmap m_bmpButtonScrollUp;
+	wxBitmap m_bmpButtonScrollDownLocked;
+	wxBitmap m_bmpButtonScrollDownSelectedLocked;
+	wxBitmap m_bmpButtonScrollDownSelected;
+	wxBitmap m_bmpButtonScrollDown;
 	
     wxBitmapButton* m_btnNoClick;
     wxBitmapButton* m_btnLeft;
@@ -99,6 +109,8 @@ protected:
     wxBitmapButton* m_btnDrag;
     wxBitmapButton* m_btnDragRight;
     wxBitmapButton* m_btnDblLeft;
+    wxBitmapButton* m_btnScrollUp;
+    wxBitmapButton* m_btnScrollDown;
     wxBitmapButton* m_btnShowFrame;
 };
 

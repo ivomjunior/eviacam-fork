@@ -92,6 +92,8 @@ public:
 	void MiddleClick ();
 	void RightClick ();
 	void LeftDblClick ();
+	void WheelUp (int steps = 1);
+	void WheelDown (int steps = 1);
 
 	void GetPointerLocation (int& x, int& y);
 

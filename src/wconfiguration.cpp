@@ -93,6 +93,7 @@ BEGIN_EVENT_TABLE( WConfiguration, wxDialog )
     EVT_CHOICE( ID_CHOICE_DESIGN, WConfiguration::OnChoiceDesignSelected )
     EVT_CHOICE( ID_CHOICE_BEHAVIOUR, WConfiguration::OnChoiceBehaviourSelected )
     EVT_CHOICE( ID_CHOICE5, WConfiguration::OnChoiceClickWindowModeSelected )
+    EVT_SPINCTRL( ID_SPINCTRL_SCROLL_AMOUNT, WConfiguration::OnSpinctrlScrollAmountUpdated )
 
 #if defined(__WXGTK__)
     EVT_CHECKBOX( ID_CHECKBOX_AUTOHIDE, WConfiguration::OnCheckboxAutohideClick )
@@ -240,6 +241,8 @@ void WConfiguration::Init()
     m_choClickWindowBehaviour = NULL;
     m_stDocking = NULL;
     m_choDockingMode = NULL;
+    m_stScrollAmount = NULL;
+    m_spinScrollAmount = NULL;
 #if defined(__WXGTK__)
     m_chkAutohide = NULL;
 #endif
@@ -570,6 +573,14 @@ void WConfiguration::CreateControls()
     m_choDockingModeStrings.Add(_("Right docked"));
     m_choDockingMode = new wxChoice( itemStaticBoxSizer59->GetStaticBox(), ID_CHOICE5, wxDefaultPosition, wxDefaultSize, m_choDockingModeStrings, 0 );
     itemFlexGridSizer61->Add(m_choDockingMode, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxALL, 5);
+
+    m_stScrollAmount = new wxStaticText( itemStaticBoxSizer59->GetStaticBox(), ID_STATIC_SCROLL_AMOUNT, _("Scroll amount:"), wxDefaultPosition, wxDefaultSize, 0 );
+    itemFlexGridSizer61->Add(m_stScrollAmount, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
+
+    m_spinScrollAmount = new wxSpinCtrl( itemStaticBoxSizer59->GetStaticBox(), ID_SPINCTRL_SCROLL_AMOUNT, wxT("3"), wxDefaultPosition, wxSize(75, -1), wxSP_ARROW_KEYS, 1, 20, 3 );
+    if (WConfiguration::ShowToolTips())
+        m_spinScrollAmount->SetToolTip(_("Number of scroll steps per click\nwhen using Scroll Up / Scroll Down."));
+    itemFlexGridSizer61->Add(m_spinScrollAmount, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 #if defined(__WXGTK__)
     m_chkAutohide = new wxCheckBox( itemStaticBoxSizer59->GetStaticBox(), ID_CHECKBOX_AUTOHIDE, _("Auto-hide"), wxDefaultPosition, wxDefaultSize, 0 );
@@ -1000,6 +1011,8 @@ void WConfiguration::InitializeData ()
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetDesign());
 	m_choDockingMode->Select (
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetLocation());
+	m_spinScrollAmount->SetValue (
+		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetScrollAmount());
 #if defined(__WXGTK__)
 	m_chkAutohide->SetValue (
 		wxGetApp().GetController().GetPointerAction().GetDwellClick().GetClickWindowController().GetAutohide() ? 1 : 0);	
@@ -1145,6 +1158,8 @@ void WConfiguration::EnableGUIClickWindowOptions(bool enable)
 	m_stBehaviour->Enable(enable);
     m_stDocking->Enable(enable);
     m_choDockingMode->Enable(enable);
+    m_stScrollAmount->Enable(enable);
+    m_spinScrollAmount->Enable(enable);
 #if defined(__WXGTK__)
 	m_chkAutohide->Enable(enable);
 #endif
@@ -1156,6 +1171,8 @@ void WConfiguration::EnableGUIClickWindowOptions(bool enable)
 		m_choClickWindowBehaviour->Enable(m_chkShowClickWin->IsChecked());
 		m_stDocking->Enable(m_chkShowClickWin->IsChecked());
 		m_choDockingMode->Enable(m_chkShowClickWin->IsChecked());
+		m_stScrollAmount->Enable(m_chkShowClickWin->IsChecked());
+		m_spinScrollAmount->Enable(m_chkShowClickWin->IsChecked());
 #if defined(__WXGTK__)
 		m_chkAutohide->Enable(m_chkShowClickWin->IsChecked());
 #endif        
@@ -1388,6 +1405,8 @@ void WConfiguration::OnCheckboxShowClickwinClick( wxCommandEvent& event )
 	m_choClickWindowBehaviour->Enable(m_chkShowClickWin->IsChecked());
 	m_stDocking->Enable(m_chkShowClickWin->IsChecked());
 	m_choDockingMode->Enable(m_chkShowClickWin->IsChecked());
+	m_stScrollAmount->Enable(m_chkShowClickWin->IsChecked());
+	m_spinScrollAmount->Enable(m_chkShowClickWin->IsChecked());
 #if defined(__WXGTK__)
 	m_chkAutohide->Enable(m_chkShowClickWin->IsChecked());	
 	if (	m_choDockingMode->GetCurrentSelection()== CClickWindowController::FLOATING_VERTICAL ||
@@ -2003,6 +2022,18 @@ void WConfiguration::OnChoiceClickWindowModeSelected( wxCommandEvent& event )
 		m_chkAutohide->Enable(true);
 #endif
 	
+	Changed();
+	event.Skip(false);
+}
+
+/*!
+ * wxEVT_COMMAND_SPINCTRL_UPDATED event handler for ID_SPINCTRL_SCROLL_AMOUNT
+ */
+
+void WConfiguration::OnSpinctrlScrollAmountUpdated( wxSpinEvent& event )
+{
+	wxGetApp().GetController().GetPointerAction().GetDwellClick().
+		SetScrollAmount( m_spinScrollAmount->GetValue() );
 	Changed();
 	event.Skip(false);
 }

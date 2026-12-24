@@ -60,6 +60,8 @@ protected:
     virtual wxControl* GetDragButton()= 0;
     virtual wxControl* GetDragRightButton()= 0;
     virtual wxControl* GetDblClickButton()= 0;
+    virtual wxControl* GetScrollUpButton()= 0;
+    virtual wxControl* GetScrollDownButton()= 0;
     virtual wxControl* GetShowFrame()= 0;
 	
 private:
