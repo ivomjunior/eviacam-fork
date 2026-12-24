@@ -228,8 +228,13 @@ CCamera* CViacamController::SetUpCamera()
 			}
 
 			wxSingleChoiceDialog choiceDlg(
-				NULL, _("Choose the camera to use"), _T("Enable Viacam"), strArray, 
-				(char**)NULL, wxDEFAULT_DIALOG_STYLE | wxOK | wxCANCEL | wxCENTRE);
+				NULL, _("Choose the camera to use"), _T("Enable Viacam"), strArray,
+#if wxCHECK_VERSION(3, 0, 0)
+				(void**)NULL,
+#else
+				(char**)NULL,
+#endif
+				wxDEFAULT_DIALOG_STYLE | wxOK | wxCANCEL | wxCENTRE);
 
 			if (choiceDlg.ShowModal ()!= wxID_OK) return NULL;
 
