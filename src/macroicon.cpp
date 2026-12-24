@@ -76,7 +76,29 @@ wxBitmap CreateExpandCollapseBitmap(bool expanded, bool isVertical)
 	return bmp;
 }
 
-wxBitmap CreateMacroBitmap(const KeyboardCode& key, EMacroMode mode, bool active, bool enabled)
+static wxString GetCompactComboToken(const KeyboardCode& key)
+{
+	switch (key.GetSymbolType()) {
+	case KeyboardCode::SYM_SHIFT:     return _T("SHF");
+	case KeyboardCode::SYM_TAB:       return _T("TAB");
+	case KeyboardCode::SYM_SPACE:     return _T("SPC");
+	case KeyboardCode::SYM_ENTER:     return _T("ENT");
+	case KeyboardCode::SYM_BACKSPACE: return _T("BSP");
+	case KeyboardCode::SYM_UP:        return _T("UP");
+	case KeyboardCode::SYM_DOWN:      return _T("DN");
+	case KeyboardCode::SYM_LEFT:      return _T("LT");
+	case KeyboardCode::SYM_RIGHT:     return _T("RT");
+	default: break;
+	}
+
+	wxString lbl = key.GetShortLabel().Upper();
+	if (lbl.IsEmpty()) return _T("?");
+	if (lbl.Length() > 4)
+		lbl = lbl.Left(4);
+	return lbl;
+}
+
+wxBitmap CreateMacroBitmap(const MacroEntry& entry, bool enabled)
 {
 	wxBitmap bmp(48, 48);
 	wxMemoryDC dc(bmp);
@@ -93,7 +115,7 @@ wxBitmap CreateMacroBitmap(const KeyboardCode& key, EMacroMode mode, bool active
 		border = kKeyDisabledBorder;
 		fg = kFgDisabled;
 	}
-	else if (active) {
+	else if (entry.active) {
 		fill = kKeyActiveFill;
 		border = kKeyActiveBorder;
 		fg = kFgEnabled;
@@ -103,169 +125,239 @@ wxBitmap CreateMacroBitmap(const KeyboardCode& key, EMacroMode mode, bool active
 	dc.SetBrush(wxBrush(fill));
 	dc.DrawRoundedRectangle(3, 3, 42, 42, 6);
 
-	if (active && enabled) {
+	if (entry.active && enabled) {
 		dc.SetPen(wxPen(kKeyActiveInner, 1));
 		dc.SetBrush(*wxTRANSPARENT_BRUSH);
 		dc.DrawRoundedRectangle(5, 5, 38, 38, 5);
 	}
 
-	const KeyboardCode::EKeySymbol sym = key.GetSymbolType();
-	dc.SetPen(wxPen(fg, 3));
-	dc.SetBrush(wxBrush(fg));
+	unsigned int keyCount = entry.keyCount;
+	if (keyCount < 1) keyCount = 1;
+	if (keyCount > MacroEntry::MAX_KEYS) keyCount = MacroEntry::MAX_KEYS;
 
-	switch (sym) {
-	case KeyboardCode::SYM_SHIFT: {
-		// Hollow upward Shift arrow (⇧)
-		wxPoint pts[7];
-		pts[0] = wxPoint(24, 10);
-		pts[1] = wxPoint(37, 24);
-		pts[2] = wxPoint(29, 24);
-		pts[3] = wxPoint(29, 36);
-		pts[4] = wxPoint(19, 36);
-		pts[5] = wxPoint(19, 24);
-		pts[6] = wxPoint(11, 24);
-		dc.SetBrush(*wxTRANSPARENT_BRUSH);
+	if (keyCount == 1) {
+		const KeyboardCode& key = entry.keys[0];
+		const KeyboardCode::EKeySymbol sym = key.GetSymbolType();
 		dc.SetPen(wxPen(fg, 3));
-		dc.DrawPolygon(7, pts);
-		break;
-	}
-
-	case KeyboardCode::SYM_TAB: {
-		// Tab symbol (→|)
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(11, 24, 30, 24);
-		wxPoint head[3];
-		head[0] = wxPoint(22, 16);
-		head[1] = wxPoint(31, 24);
-		head[2] = wxPoint(22, 32);
 		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(35, 14, 35, 34);
-		break;
+
+		switch (sym) {
+		case KeyboardCode::SYM_SHIFT: {
+			// Hollow upward Shift arrow (⇧)
+			wxPoint pts[7];
+			pts[0] = wxPoint(24, 10);
+			pts[1] = wxPoint(37, 24);
+			pts[2] = wxPoint(29, 24);
+			pts[3] = wxPoint(29, 36);
+			pts[4] = wxPoint(19, 36);
+			pts[5] = wxPoint(19, 24);
+			pts[6] = wxPoint(11, 24);
+			dc.SetBrush(*wxTRANSPARENT_BRUSH);
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawPolygon(7, pts);
+			break;
+		}
+
+		case KeyboardCode::SYM_TAB: {
+			// Tab symbol (→|)
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(11, 24, 30, 24);
+			wxPoint head[3];
+			head[0] = wxPoint(22, 16);
+			head[1] = wxPoint(31, 24);
+			head[2] = wxPoint(22, 32);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(35, 14, 35, 34);
+			break;
+		}
+
+		case KeyboardCode::SYM_SPACE: {
+			// Bold underline / spacebar symbol (␣)
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(12, 23, 12, 30);
+			dc.DrawLine(12, 30, 36, 30);
+			dc.DrawLine(36, 30, 36, 23);
+			break;
+		}
+
+		case KeyboardCode::SYM_ENTER: {
+			// Return arrow (↵)
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(34, 14, 34, 27);
+			dc.DrawLine(34, 27, 15, 27);
+			wxPoint head[3];
+			head[0] = wxPoint(21, 21);
+			head[1] = wxPoint(13, 27);
+			head[2] = wxPoint(21, 33);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			break;
+		}
+
+		case KeyboardCode::SYM_BACKSPACE: {
+			// Backspace pentagon with X
+			wxPoint pts[5];
+			pts[0] = wxPoint(11, 24);
+			pts[1] = wxPoint(19, 14);
+			pts[2] = wxPoint(36, 14);
+			pts[3] = wxPoint(36, 34);
+			pts[4] = wxPoint(19, 34);
+			dc.SetBrush(*wxTRANSPARENT_BRUSH);
+			dc.SetPen(wxPen(fg, 2));
+			dc.DrawPolygon(5, pts);
+			dc.DrawLine(23, 20, 31, 28);
+			dc.DrawLine(31, 20, 23, 28);
+			break;
+		}
+
+		case KeyboardCode::SYM_UP: {
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(24, 35, 24, 16);
+			wxPoint head[3];
+			head[0] = wxPoint(14, 23);
+			head[1] = wxPoint(24, 12);
+			head[2] = wxPoint(34, 23);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			break;
+		}
+
+		case KeyboardCode::SYM_DOWN: {
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(24, 13, 24, 32);
+			wxPoint head[3];
+			head[0] = wxPoint(14, 25);
+			head[1] = wxPoint(24, 36);
+			head[2] = wxPoint(34, 25);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			break;
+		}
+
+		case KeyboardCode::SYM_LEFT: {
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(35, 24, 16, 24);
+			wxPoint head[3];
+			head[0] = wxPoint(23, 14);
+			head[1] = wxPoint(12, 24);
+			head[2] = wxPoint(23, 34);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			break;
+		}
+
+		case KeyboardCode::SYM_RIGHT: {
+			dc.SetPen(wxPen(fg, 3));
+			dc.DrawLine(13, 24, 32, 24);
+			wxPoint head[3];
+			head[0] = wxPoint(25, 14);
+			head[1] = wxPoint(36, 24);
+			head[2] = wxPoint(25, 34);
+			dc.SetBrush(wxBrush(fg));
+			dc.SetPen(wxPen(fg, 1));
+			dc.DrawPolygon(3, head);
+			break;
+		}
+
+		case KeyboardCode::SYM_TEXT:
+		default: {
+			wxString label = key.GetShortLabel();
+			if (label.IsEmpty()) label = _T("?");
+			int px = 11;
+			if (label.Length() == 1) px = 22;
+			else if (label.Length() == 2) px = 16;
+			else if (label.Length() == 3) px = 14;
+			else px = 11;
+
+			wxFont font(wxSize(0, px), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
+			dc.SetFont(font);
+			dc.SetTextForeground(fg);
+			wxSize ext = dc.GetTextExtent(label);
+			dc.DrawText(label, (48 - ext.GetWidth()) / 2, (48 - ext.GetHeight()) / 2 - 1);
+			break;
+		}
+		}
 	}
+	else {
+		wxString lines[MacroEntry::MAX_KEYS];
+		for (unsigned int i = 0; i < keyCount; ++i) {
+			lines[i] = GetCompactComboToken(entry.keys[i]);
+			if (i < keyCount - 1)
+				lines[i] += _T("+");
+		}
 
-	case KeyboardCode::SYM_SPACE: {
-		// Bold underline / spacebar symbol (␣)
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(12, 23, 12, 30);
-		dc.DrawLine(12, 30, 36, 30);
-		dc.DrawLine(36, 30, 36, 23);
-		break;
-	}
+		int px = (keyCount == 2) ? 12 : 10;
+		int lineHeight = 0;
+		while (px >= 8) {
+			wxFont font(wxSize(0, px), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
+			dc.SetFont(font);
+			bool fits = true;
+			for (unsigned int i = 0; i < keyCount; ++i) {
+				wxSize ext = dc.GetTextExtent(lines[i]);
+				if (ext.GetWidth() > 36) {
+					fits = false;
+					break;
+				}
+				if (ext.GetHeight() > lineHeight)
+					lineHeight = ext.GetHeight();
+			}
+			if (fits) break;
+			--px;
+			lineHeight = 0;
+		}
+		if (lineHeight <= 0) lineHeight = px;
 
-	case KeyboardCode::SYM_ENTER: {
-		// Return arrow (↵)
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(34, 14, 34, 27);
-		dc.DrawLine(34, 27, 15, 27);
-		wxPoint head[3];
-		head[0] = wxPoint(21, 21);
-		head[1] = wxPoint(13, 27);
-		head[2] = wxPoint(21, 33);
-		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		break;
-	}
-
-	case KeyboardCode::SYM_BACKSPACE: {
-		// Backspace pentagon with X
-		wxPoint pts[5];
-		pts[0] = wxPoint(11, 24);
-		pts[1] = wxPoint(19, 14);
-		pts[2] = wxPoint(36, 14);
-		pts[3] = wxPoint(36, 34);
-		pts[4] = wxPoint(19, 34);
-		dc.SetBrush(*wxTRANSPARENT_BRUSH);
-		dc.SetPen(wxPen(fg, 2));
-		dc.DrawPolygon(5, pts);
-		dc.DrawLine(23, 20, 31, 28);
-		dc.DrawLine(31, 20, 23, 28);
-		break;
-	}
-
-	case KeyboardCode::SYM_UP: {
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(24, 35, 24, 16);
-		wxPoint head[3];
-		head[0] = wxPoint(14, 23);
-		head[1] = wxPoint(24, 12);
-		head[2] = wxPoint(34, 23);
-		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		break;
-	}
-
-	case KeyboardCode::SYM_DOWN: {
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(24, 13, 24, 32);
-		wxPoint head[3];
-		head[0] = wxPoint(14, 25);
-		head[1] = wxPoint(24, 36);
-		head[2] = wxPoint(34, 25);
-		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		break;
-	}
-
-	case KeyboardCode::SYM_LEFT: {
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(35, 24, 16, 24);
-		wxPoint head[3];
-		head[0] = wxPoint(23, 14);
-		head[1] = wxPoint(12, 24);
-		head[2] = wxPoint(23, 34);
-		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		break;
-	}
-
-	case KeyboardCode::SYM_RIGHT: {
-		dc.SetPen(wxPen(fg, 3));
-		dc.DrawLine(13, 24, 32, 24);
-		wxPoint head[3];
-		head[0] = wxPoint(25, 14);
-		head[1] = wxPoint(36, 24);
-		head[2] = wxPoint(25, 34);
-		dc.SetBrush(wxBrush(fg));
-		dc.SetPen(wxPen(fg, 1));
-		dc.DrawPolygon(3, head);
-		break;
-	}
-
-	case KeyboardCode::SYM_TEXT:
-	default: {
-		wxString label = key.GetShortLabel();
-		if (label.IsEmpty()) label = _T("?");
-		int px = 11;
-		if (label.Length() == 1) px = 22;
-		else if (label.Length() == 2) px = 16;
-		else if (label.Length() == 3) px = 14;
-		else px = 11;
-
-		wxFont font(wxSize(0, px), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
+		wxFont font(wxSize(0, px < 8 ? 8 : px), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
 		dc.SetFont(font);
 		dc.SetTextForeground(fg);
-		wxSize ext = dc.GetTextExtent(label);
-		dc.DrawText(label, (48 - ext.GetWidth()) / 2, (48 - ext.GetHeight()) / 2 - 1);
-		break;
-	}
+
+		int totalH = (int)keyCount * lineHeight;
+		int areaTop = 6;
+		int areaBottom = 38;
+		int startY = areaTop + ((areaBottom - areaTop) - totalH) / 2;
+
+		for (unsigned int i = 0; i < keyCount; ++i) {
+			wxSize ext = dc.GetTextExtent(lines[i]);
+			int x = (48 - ext.GetWidth()) / 2;
+			int y = startY + (int)i * lineHeight;
+			dc.DrawText(lines[i], x, y);
+		}
 	}
 
 	// Subtle mode indicator in bottom-right corner
 	dc.SetPen(wxPen(fg, 1));
 	dc.SetBrush(wxBrush(fg));
-	if (mode == MACRO_REPEAT) {
+	if (entry.mode == MACRO_REPEAT) {
 		dc.DrawCircle(35, 39, 1);
 		dc.DrawCircle(40, 39, 1);
 	}
-	else if (mode == MACRO_HOLD) {
+	else if (entry.mode == MACRO_HOLD) {
 		dc.DrawRectangle(34, 39, 7, 2);
+	}
+	else if (entry.mode == MACRO_BURST) {
+		if (keyCount == 1) {
+			wxString badge = wxString::Format(_T("%ux"), entry.repeatCount);
+			wxFont badgeFont(wxSize(0, 9), wxFONTFAMILY_SWISS, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD);
+			dc.SetFont(badgeFont);
+			dc.SetTextForeground(fg);
+			wxSize ext = dc.GetTextExtent(badge);
+			int bx = 43 - ext.GetWidth();
+			if (bx < 6) bx = 6;
+			int by = 44 - ext.GetHeight();
+			dc.DrawText(badge, bx, by);
+		}
+		else {
+			dc.DrawCircle(31, 40, 1);
+			dc.DrawCircle(35, 40, 1);
+			dc.DrawCircle(39, 40, 1);
+		}
 	}
 
 	dc.SelectObject(wxNullBitmap);

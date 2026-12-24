@@ -32,7 +32,7 @@ class CClickWindow;
 class WXAppBar;
 class ActionDoneEvent;
 
-class CClickWindowController : public wxEvtHandler, public CConfigBase
+class CClickWindowController : public wxEvtHandler, public CConfigBase, public IMacroStateListener
 {
 public:
 	enum EButton { NO_CLICK= 0, LEFT, MIDDLE, RIGHT, DRAG, DRAG_RIGHT, DBLCLICK, SCROLL_UP, SCROLL_DOWN };
@@ -94,6 +94,7 @@ public:
 
 	CMacroManager& GetMacroManager() { return m_macroManager; }
 	void RefreshMacros();
+	virtual void OnMacroStateChanged();
 	
 private:
 	bool IsCursorOverNoClickButton(long x, long y);

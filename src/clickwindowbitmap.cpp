@@ -366,7 +366,7 @@ void CClickWindowBitmap::OnMainWindowShow ( wxShowEvent& event )
 
 static wxString BuildMacroTooltip(const MacroEntry& entry)
 {
-	wxString name = entry.key.GetName();
+	wxString name = entry.GetDisplayName();
 	if (name.IsEmpty()) name = _T("?");
 	switch (entry.mode) {
 	case MACRO_TAP:
@@ -375,6 +375,8 @@ static wxString BuildMacroTooltip(const MacroEntry& entry)
 		return name + _T(" (") + _("Hold (ON/OFF)") + _T(")");
 	case MACRO_REPEAT:
 		return name + wxString::Format(_T(" (%s, %u ms)"), _("Repeat (ON/OFF)").c_str(), entry.intervalMs);
+	case MACRO_BURST:
+		return name + wxString::Format(_T(" (%s: %u x 50 ms)"), _("Repeat N times").c_str(), entry.repeatCount);
 	default:
 		return name;
 	}
@@ -392,7 +394,7 @@ void CClickWindowBitmap::RebuildMacros (const std::vector<MacroEntry>& macros, b
 
 	int alignFlag = m_isVertical ? (wxALIGN_CENTER_HORIZONTAL | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
 	for (size_t i = 0; i < macros.size(); ++i) {
-		wxBitmap bmp = CreateMacroBitmap(macros[i].key, macros[i].mode, macros[i].active, enabled);
+		wxBitmap bmp = CreateMacroBitmap(macros[i], enabled);
 		wxBitmapButton* btn = new wxBitmapButton(this, ID_MACRO_BTN_BASE + (int)i, bmp,
 			wxDefaultPosition, wxSize(48, 48), wxNO_BORDER);
 		btn->SetToolTip(BuildMacroTooltip(macros[i]));
@@ -418,7 +420,7 @@ void CClickWindowBitmap::UpdateMacros (const std::vector<MacroEntry>& macros, bo
 	if (macros.size() < count) count = macros.size();
 	for (size_t i = 0; i < count; ++i) {
 		wxBitmapButton* btn = m_macroButtons[i];
-		btn->SetBitmapLabel(CreateMacroBitmap(macros[i].key, macros[i].mode, macros[i].active, enabled));
+		btn->SetBitmapLabel(CreateMacroBitmap(macros[i], enabled));
 		btn->SetToolTip(BuildMacroTooltip(macros[i]));
 		btn->Enable(enabled);
 		btn->Show(expanded);

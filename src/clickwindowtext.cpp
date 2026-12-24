@@ -265,6 +265,24 @@ void CClickWindowText::OnMainWindowShow ( wxShowEvent& event )
 	event.Skip (false);
 }
 
+static wxString BuildTextMacroTooltip(const MacroEntry& entry)
+{
+	wxString name = entry.GetDisplayName();
+	if (name.IsEmpty()) name = _T("?");
+	switch (entry.mode) {
+	case MACRO_TAP:
+		return name + _T(" (") + _("Press and release") + _T(")");
+	case MACRO_HOLD:
+		return name + _T(" (") + _("Hold (ON/OFF)") + _T(")");
+	case MACRO_REPEAT:
+		return name + wxString::Format(_T(" (%s, %u ms)"), _("Repeat (ON/OFF)").c_str(), entry.intervalMs);
+	case MACRO_BURST:
+		return name + wxString::Format(_T(" (%s: %u x 50 ms)"), _("Repeat N times").c_str(), entry.repeatCount);
+	default:
+		return name;
+	}
+}
+
 void CClickWindowText::RebuildMacros (const std::vector<MacroEntry>& macros, bool expanded, bool enabled)
 {
 	if (!m_macroSizer) return;
@@ -277,7 +295,8 @@ void CClickWindowText::RebuildMacros (const std::vector<MacroEntry>& macros, boo
 
 	int flag = m_isVertical ? (wxGROW | wxALL) : (wxALIGN_CENTER_VERTICAL | wxALL);
 	for (size_t i = 0; i < macros.size(); ++i) {
-		wxToggleButton* btn = new wxToggleButton(this, ID_MACRO_BTN_BASE + (int)i, macros[i].key.GetShortLabel());
+		wxToggleButton* btn = new wxToggleButton(this, ID_MACRO_BTN_BASE + (int)i, macros[i].GetShortComboLabel());
+		btn->SetToolTip(BuildTextMacroTooltip(macros[i]));
 		m_macroSizer->Add(btn, 0, flag, 3);
 		ConnectMacroButtonEvents(btn);
 		m_macroButtons.push_back(btn);
@@ -299,7 +318,8 @@ void CClickWindowText::UpdateMacros (const std::vector<MacroEntry>& macros, bool
 	if (macros.size() < count) count = macros.size();
 	for (size_t i = 0; i < count; ++i) {
 		wxToggleButton* btn = m_macroButtons[i];
-		btn->SetLabel(macros[i].key.GetShortLabel());
+		btn->SetLabel(macros[i].GetShortComboLabel());
+		btn->SetToolTip(BuildTextMacroTooltip(macros[i]));
 		btn->SetValue(macros[i].active && enabled);
 		if (macros[i].active && enabled) {
 			btn->SetBackgroundColour(wxColour(0x24, 0xA8, 0x4B));

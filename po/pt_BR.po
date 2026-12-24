@@ -1297,3 +1297,31 @@ msgstr "Expandir macros"
 #: ../src/clickwindowbitmap.cpp:270
 msgid "Collapse macros"
 msgstr "Recolher macros"
+
+#: ../src/wconfiguration.cpp:2151
+msgid "1 key"
+msgstr "1 tecla"
+
+#: ../src/wconfiguration.cpp:2152
+msgid "2 keys"
+msgstr "2 teclas"
+
+#: ../src/wconfiguration.cpp:2153
+msgid "3 keys"
+msgstr "3 teclas"
+
+#: ../src/wconfiguration.cpp:2192
+msgid "Function:"
+msgstr "Função:"
+
+#: ../src/wconfiguration.cpp:2198
+msgid "Repeat N times"
+msgstr "Repetir N vezes"
+
+#: ../src/wconfiguration.cpp:2204
+msgid "Times:"
+msgstr "Vezes:"
+
+#: ../src/wconfiguration.cpp:2216
+msgid "Interval (ms):"
+msgstr "Intervalo (ms):"

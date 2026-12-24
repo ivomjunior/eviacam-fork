@@ -94,6 +94,8 @@ CClickWindowController::CClickWindowController(CViacamController & pViacamContro
 	m_pViacamController->GetMainWindow()->Connect 
 			(ID_WVIACAM, wxEVT_SHOW, wxShowEventHandler(CClickWindow::OnMainWindowShow), NULL, m_pWindow);
 	
+	m_macroManager.SetStateListener(this);
+
 	Reset();
 
 	InitDefaults();
@@ -106,6 +108,7 @@ CClickWindowController::~CClickWindowController()
 
 void CClickWindowController::Finalize () {
 
+    m_macroManager.SetStateListener(NULL);
     m_macroManager.ReleaseAll();
     Unbind(ACTION_DONE_EVENT, &CClickWindowController::OnActionDoneEvent, this);
     DeletePendingEvents();
@@ -463,6 +466,13 @@ void CClickWindowController::NotifyMacroButtonClick (size_t index)
 {
 	if (!m_enabled) return;
 	m_macroManager.TriggerMacro(index);
+	if (m_pWindow) {
+		m_pWindow->UpdateMacros(m_macroManager.GetMacros(), m_macroManager.GetExpanded(), GetEnabled());
+	}
+}
+
+void CClickWindowController::OnMacroStateChanged ()
+{
 	if (m_pWindow) {
 		m_pWindow->UpdateMacros(m_macroManager.GetMacros(), m_macroManager.GetExpanded(), GetEnabled());
 	}

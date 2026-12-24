@@ -348,10 +348,12 @@ private:
 	void OnHotkeyButtonClick( wxCommandEvent& event );
 
 	void OnAddMacroClick( wxCommandEvent& event );
+	void OnMacroKeyCountSelected( wxCommandEvent& event );
 	void OnMacroKeyChoiceSelected( wxCommandEvent& event );
 	void OnMacroCaptureClick( wxCommandEvent& event );
 	void OnMacroModeChoiceSelected( wxCommandEvent& event );
 	void OnMacroIntervalUpdated( wxSpinEvent& event );
+	void OnMacroRepeatCountUpdated( wxSpinEvent& event );
 	void OnMacroAltTabClick( wxCommandEvent& event );
 	void OnMacroRemoveClick( wxCommandEvent& event );
 
@@ -452,7 +454,7 @@ private:
     wxFlexGridSizer* m_hotkeysSizer;
     wxPanel* m_panelMacros;
     wxScrolledWindow* m_macrosScroll;
-    wxFlexGridSizer* m_macrosSizer;
+    wxBoxSizer* m_macrosSizer;
     wxButton* m_btnAddMacro;
 #if defined(__WXGTK__)
     wxCheckBox* m_chkStartup;

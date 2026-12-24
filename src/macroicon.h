@@ -15,6 +15,6 @@
 #include "macromanager.h"
 
 wxBitmap CreateExpandCollapseBitmap(bool expanded, bool isVertical);
-wxBitmap CreateMacroBitmap(const KeyboardCode& key, EMacroMode mode, bool active, bool enabled);
+wxBitmap CreateMacroBitmap(const MacroEntry& entry, bool enabled);
 
 #endif // MACROICON_H
