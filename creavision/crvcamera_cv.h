@@ -31,6 +31,11 @@ public:
               unsigned int height= 240, float fr= 30.0f);
 	virtual ~CCameraCV (void);
 
+#if defined(WIN32)
+	virtual bool HasSettingsDialog() { return true; }
+	virtual void ShowSettingsDialog();
+#endif
+
 protected:
 	virtual bool DoOpen();
 	virtual void DoClose();

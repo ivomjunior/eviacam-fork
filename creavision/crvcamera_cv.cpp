@@ -28,6 +28,9 @@ char CCameraCV::g_deviceNames[MAX_CV_DEVICES][50];
 
 #if defined(WIN32)
 #include <windows.h>
+#include <dshow.h>
+#include <olectl.h>
+#include <wchar.h>
 
 #define MAX_KEY_LENGTH 255
 #define MAX_VALUE_NAME 16383
@@ -190,3 +193,122 @@ char* CCameraCV::GetDeviceName (unsigned int id)
 	if ((int) id>= GetNumDevices()) return NULL;	
 	return g_deviceNames[id];
 }
+
+#if defined(WIN32)
+void CCameraCV::ShowSettingsDialog()
+{
+	bool shown = false;
+
+	HRESULT hrCo = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+	const bool shouldUninit = SUCCEEDED(hrCo);
+
+	ICreateDevEnum* pSysDevEnum = NULL;
+	IEnumMoniker* pEnumCat = NULL;
+	IBaseFilter* pFilter = NULL;
+	WCHAR friendlyName[256] = L"Camera Settings";
+
+	HRESULT hr = CoCreateInstance(
+		CLSID_SystemDeviceEnum,
+		NULL,
+		CLSCTX_INPROC_SERVER,
+		IID_ICreateDevEnum,
+		reinterpret_cast<void**>(&pSysDevEnum));
+
+	if (SUCCEEDED(hr) && pSysDevEnum != NULL) {
+		hr = pSysDevEnum->CreateClassEnumerator(CLSID_VideoInputDeviceCategory, &pEnumCat, 0);
+		if (hr == S_OK && pEnumCat != NULL) {
+			IMoniker* pMoniker = NULL;
+			ULONG cFetched = 0;
+			int deviceCounter = 0;
+
+			while (pEnumCat->Next(1, &pMoniker, &cFetched) == S_OK) {
+				IPropertyBag* pPropBag = NULL;
+				hr = pMoniker->BindToStorage(0, 0, IID_IPropertyBag, reinterpret_cast<void**>(&pPropBag));
+				if (FAILED(hr) || pPropBag == NULL) {
+					pMoniker->Release();
+					continue;
+				}
+
+				if (deviceCounter == m_Id) {
+					VARIANT varName;
+					VariantInit(&varName);
+					hr = pPropBag->Read(L"FriendlyName", &varName, 0);
+					if (FAILED(hr)) {
+						hr = pPropBag->Read(L"Description", &varName, 0);
+					}
+					if (SUCCEEDED(hr) && varName.vt == VT_BSTR && varName.bstrVal != NULL) {
+						wcsncpy(friendlyName, varName.bstrVal, 255);
+						friendlyName[255] = L'\0';
+					}
+					VariantClear(&varName);
+
+					pPropBag->Release();
+					pMoniker->BindToObject(NULL, NULL, IID_IBaseFilter, reinterpret_cast<void**>(&pFilter));
+					pMoniker->Release();
+					break;
+				}
+
+				pPropBag->Release();
+				pMoniker->Release();
+				deviceCounter++;
+			}
+
+			pEnumCat->Release();
+		}
+
+		pSysDevEnum->Release();
+	}
+
+	if (pFilter != NULL) {
+		ISpecifyPropertyPages* pProp = NULL;
+		hr = pFilter->QueryInterface(IID_ISpecifyPropertyPages, reinterpret_cast<void**>(&pProp));
+		if (SUCCEEDED(hr) && pProp != NULL) {
+			FILTER_INFO filterInfo;
+			ZeroMemory(&filterInfo, sizeof(filterInfo));
+			pFilter->QueryFilterInfo(&filterInfo);
+
+			IUnknown* pFilterUnk = NULL;
+			pFilter->QueryInterface(IID_IUnknown, reinterpret_cast<void**>(&pFilterUnk));
+
+			CAUUID caGUID = { 0, NULL };
+			hr = pProp->GetPages(&caGUID);
+			if (SUCCEEDED(hr) && caGUID.cElems > 0 && caGUID.pElems != NULL && pFilterUnk != NULL) {
+				const WCHAR* caption = (filterInfo.achName[0] != 0) ? filterInfo.achName : friendlyName;
+				HRESULT hrFrame = OleCreatePropertyFrame(
+					GetActiveWindow(),
+					0, 0,
+					caption,
+					1,
+					&pFilterUnk,
+					caGUID.cElems,
+					caGUID.pElems,
+					0,
+					0,
+					NULL);
+				if (SUCCEEDED(hrFrame)) {
+					shown = true;
+				}
+			}
+
+			if (caGUID.pElems != NULL) CoTaskMemFree(caGUID.pElems);
+			if (pFilterUnk != NULL) pFilterUnk->Release();
+			if (filterInfo.pGraph != NULL) filterInfo.pGraph->Release();
+			pProp->Release();
+		}
+
+		pFilter->Release();
+	}
+
+	if (shouldUninit) {
+		CoUninitialize();
+	}
+
+	if (!shown) {
+		MessageBoxW(
+			GetActiveWindow(),
+			L"O driver desta c\u00e2mera n\u00e3o disponibiliza uma janela de configura\u00e7\u00f5es.",
+			L"Enable Viacam",
+			MB_OK | MB_ICONINFORMATION);
+	}
+}
+#endif
