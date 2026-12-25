@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - main
-      - experimentos
+      - macro
   workflow_dispatch:
 
 jobs:
@@ -238,11 +238,24 @@ jobs:
           # Copy runtime DLLs and assets
           Copy-Item -Path (Join-Path $cvBinDir 'opencv_world460.dll') -Destination 'build_win\dist\' -Force
           Copy-Item -Path (Join-Path $wxLibDir '*32u_*.dll') -Destination 'build_win\dist\' -Force
+
+          # Copy app-local MSVC x64 CRT DLLs so portable ZIP and installer run standalone
+          if ($env:VCToolsRedistDir) {
+            $crtDir = Get-ChildItem -Path (Join-Path $env:VCToolsRedistDir 'x64') -Directory -Filter 'Microsoft.VC*.CRT' -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($crtDir) {
+              Write-Host "Copying MSVC CRT DLLs from $($crtDir.FullName)..."
+              Copy-Item -Path (Join-Path $crtDir.FullName '*.dll') -Destination 'build_win\dist\' -Force
+            }
+          }
+
           Copy-Item -Path 'src\resources' -Destination 'build_win\dist\resources' -Recurse -Force
           Copy-Item -Path 'src\data\haarcascade_frontalface_default.xml' -Destination 'build_win\dist\' -Force
           Copy-Item -Path 'doc\*.png' -Destination 'build_win\dist\' -Force
           Copy-Item -Path 'doc\*.wav' -Destination 'build_win\dist\' -Force
           Copy-Item -Path 'THANKS' -Destination 'build_win\dist\' -Force
+          if (Test-Path 'doc\help') {
+            Copy-Item -Path 'doc\help' -Destination 'build_win\dist\help' -Recurse -Force
+          }
 
           # Compile translations if msgfmt is available
           $msgfmt = (Get-Command msgfmt -ErrorAction SilentlyContinue).Source
@@ -264,11 +277,59 @@ jobs:
           Write-Host 'Packaged files:'
           Get-ChildItem -Path 'build_win\dist' | Select-Object Name, Length
 
+      - name: Package portable ZIP and Inno Setup installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'build_win\release' | Out-Null
+
+          # 1. Portable ZIP
+          $portableDir = 'build_win\portable_stage\eviacam-2.1.4-macro-portable-x64'
+          if (Test-Path 'build_win\portable_stage') { Remove-Item -Recurse -Force 'build_win\portable_stage' }
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+          Copy-Item -Path 'build_win\dist\*' -Destination $portableDir -Recurse -Force
+          if (Test-Path 'README.md') { Copy-Item -Path 'README.md' -Destination $portableDir -Force }
+
+          $zipPath = Join-Path (Resolve-Path 'build_win\release') 'eviacam-2.1.4-macro-portable-x64.zip'
+          Push-Location 'build_win\portable_stage'
+          & 7z a -tzip -mx=9 $zipPath 'eviacam-2.1.4-macro-portable-x64'
+          $zipExit = $LASTEXITCODE
+          Pop-Location
+          if ($zipExit -ne 0) { throw '7z failed to create portable ZIP' }
+
+          # 2. Inno Setup installer (.exe)
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd) {
+              $iscc = $cmd.Source
+            } else {
+              Write-Host 'Inno Setup not found; installing via Chocolatey...'
+              choco install innosetup -y --no-progress
+              if ($LASTEXITCODE -ne 0) { throw 'Failed to install Inno Setup' }
+              $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+            }
+          }
+          if (-not (Test-Path $iscc)) { throw 'ISCC.exe still not found after install' }
+
+          & $iscc 'win32\installer-x64.iss'
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC.exe failed to build installer' }
+
+          Write-Host 'Release files:'
+          Get-ChildItem -Path 'build_win\release' | Select-Object Name, Length
+
       - name: Upload Windows portable build artifact
         uses: actions/upload-artifact@v4
         with:
           name: eviacam-windows-x64
           path: build_win/dist
+          if-no-files-found: error
+
+      - name: Upload Windows release files (ZIP + Installer)
+        uses: actions/upload-artifact@v4
+        with:
+          name: eviacam-windows-release-files
+          path: build_win/release
           if-no-files-found: error
 
   build-linux:
